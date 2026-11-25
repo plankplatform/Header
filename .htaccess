@@ -1,0 +1,41 @@
+# /header - cornice comune alla web-root (come /footer): la cartella si pubblica intera.
+# Dal web si servono solo i CSS e i JS che le pagine caricano (plank_navbar.*, plank_page.css, plank_date.js,
+# plank_list.*, plank_app.*; in futuro anche immagini e font). Tutto il resto e' materiale interno:
+# README, documenti, export, backup... La regola per estensione vale anche per i file che verranno aggiunti.
+# Verificato il 2026-11-02: nessuna pagina chiama dal browser un PHP o un JSON di /header.
+
+<FilesMatch "\.(md|markdown|txt|log|sql|sqlite|db|pdf|doc|docx|xls|xlsx|csv|json|xml|ini|yml|yaml|env|lock|bak|old|orig|tmp|swp|zip|rar|7z|gz|tgz|tar|sh|ps1|cmd|bat|py|dist|map)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# PHP che si includono soltanto (require_once dalle pagine, mai chiamati dal browser): seconda barriera, per nome.
+# Un PHP nuovo da chiamare dal browser non va in questo elenco.
+<FilesMatch "^(plank_header|navbar|plank_icons|plank_list)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# File nascosti (.htaccess, .git, .env...).
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Niente elenco dei file della cartella.
+Options -Indexes

@@ -1,0 +1,41 @@
+/* ===========================================================================
+ * /header/plank_navbar.css — ritocchi alla navbar legacy fuori dalle pagine generate.
+ * Si carica DOPO il tema dell'area (styles/bootstrap/paper/small/style.css,
+ * custom.css): il markup e' quello di templates/_global_menu.htm, qui solo cio'
+ * che nelle pagine generate fa il runner (RunnerAll.js), che non c'e'.
+ * Origine: portman/deal_pce/lib/plank_navbar.php (stile inline).
+ * ======================================================================== */
+
+/* il resto della pagina non e' generato dal framework: limita le regole del
+   tema al blocco navbar e lascia liberi i contenuti del modulo */
+.r-topbar-page .r-topheader .navbar { margin-bottom: 0; }
+
+/* ordine legacy: logo e menu a sinistra, blocco utente spinto a destra
+   (ribadito qui perche' fuori dalle pagine generate il tema non applica
+   sempre il flex del blocco supertop) */
+@media (min-width: 768px) {
+  .r-topbar-page [data-location="supertop"] {
+    display: flex; align-items: center; justify-content: flex-start;
+  }
+  .r-topbar-page [data-location="supertop"] > [data-cellid] { float: none; }
+  .r-topbar-page [data-location="supertop"] > .r-align-left { margin-left: 0; margin-right: 0; }
+  /* gruppo di destra (ingranaggio lingue, logo azienda, utente): solo il PRIMO
+     elemento prende margin-left:auto, gli altri gli restano attaccati */
+  .r-topbar-page [data-location="supertop"] > .r-align-right { margin-left: auto; margin-right: 0; }
+  .r-topbar-page [data-location="supertop"] > .r-align-right ~ .r-align-right { margin-left: 0; }
+  /* il logo azienda lo inietta il footer (company-logo.php) prima del blocco
+     utente, fuori dalle celle: va agganciato al gruppo di destra come nel legacy */
+  .r-topbar-page [data-location="supertop"] > #logoazienda { margin-left: auto; }
+  .r-topbar-page [data-location="supertop"] > .r-align-right ~ #logoazienda,
+  .r-topbar-page [data-location="supertop"] > #logoazienda ~ .r-align-right { margin-left: 0; }
+}
+
+/* collapse mobile: il runner (non caricato) lo fa con l'attributo data-mobile-hidden */
+@media (max-width: 767px) {
+  .r-topbar-page [data-location="supertop"] .navbar-toggle { display: block !important; }
+  .r-topbar-page [data-location="supertop"] [data-mobile-controlled][data-mobile-hidden] { display: none !important; }
+  /* a menu chiuso la navbar e' una riga sola (logo e hamburger): anche il logo dell'azienda, che il footer mette
+     accanto all'utente (#logoazienda), si vede solo a menu aperto (.pk-nav-open, da plank_navbar.js) */
+  .r-topbar-page [data-location="supertop"] > #logoazienda { display: none; }
+  .r-topbar-page [data-location="supertop"].pk-nav-open > #logoazienda { display: inline-block; }
+}

@@ -1,0 +1,190 @@
+/* ===========================================================================
+ * /header/plank_page.css — stile comune dei contenuti delle pagine standalone Plank.
+ * Si affianca al tema legacy dell'area (caricato da plank_header_open): qui c'e' solo
+ * quello che il tema non copre (card, KPI, toolbar, modale, layout form, griglia).
+ * Origine: portman/deal_pce/lib/plank_page.css (stesse classi pk-*).
+ * File statico: viene messo in cache dal browser (niente CSS inline).
+ * ======================================================================== */
+
+:root { --accent:#e71d73; --ink:#2d2e83; --grey:#ededed; }
+
+* { box-sizing:border-box; }
+
+body { font-family: roboto, verdana, sans-serif; background:#fff; margin:0; color:var(--ink); }
+
+/* il tema bootstrap sottolinea i link in hover/focus e lascia il contorno nero
+   (outline 5px auto) dopo il click: niente sottolineatura, e l'anello di focus
+   solo da tastiera (:focus-visible), nel colore del tema */
+.pk-wrap a, .pk-wrap a:hover, .pk-wrap a:focus,
+.pk-backdrop a, .pk-backdrop a:hover, .pk-backdrop a:focus { text-decoration:none; }
+.pk-wrap :is(a, button, select, input[type=month], [tabindex]):focus:not(:focus-visible),
+.pk-backdrop :is(a, button, [tabindex]):focus:not(:focus-visible) { outline:none; box-shadow:none; }
+.pk-wrap :is(a, button):focus-visible,
+.pk-backdrop :is(a, button):focus-visible { outline:2px solid #f3bcd5; outline-offset:2px; }
+
+/* i widget del footer (chat, FAB, FAQ) sono fissi: lasciare spazio in fondo */
+.pk-wrap { padding:18px 22px 130px 22px; max-width:1400px; margin:0 auto; }
+.pk-wrap.narrow { max-width:900px; }
+.pk-wrap.slim   { max-width:760px; }
+
+.pk-card { background:#fff; border-radius:25px; box-shadow:0 3px 4px 0 var(--grey);
+           padding:16px 20px; margin-bottom:20px; }
+
+.pk-h1 { font-size:18px; margin:0 0 16px 0; }
+.pk-back { display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+           color:var(--accent); font-weight:600; margin-bottom:14px; font-size:14px; }
+
+/* linguette del modulo: barra segmentata senza bordi (da hr/jobs), la scelta in bianco */
+.pk-tabs { display:flex; gap:6px; background:#f6f7f9; padding:4px; border-radius:22px; overflow-x:auto; max-width:100%; }
+.pk-tabs a { padding:7px 16px; border-radius:18px; color:#7b8090; font-weight:600; font-size:13px; white-space:nowrap; text-decoration:none; }
+.pk-tabs a:hover, .pk-tabs a:focus { color:var(--ink); text-decoration:none; }
+.pk-tabs a.on { background:#fff; color:var(--accent); box-shadow:0 1px 3px rgba(20,22,50,.12); }
+
+/* --- KPI ---------------------------------------------------------------- */
+.pk-kpis { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:20px; }
+.pk-kpi { flex:1 1 240px; background:#fff; border-radius:25px; box-shadow:0 3px 4px 0 var(--grey);
+          padding:16px 20px; }
+.pk-kpi .t { font-size:13px; color:#8a8f9c; text-transform:uppercase; letter-spacing:.04em; }
+.pk-kpi .v { font-size:26px; font-weight:700; margin-top:6px; color:var(--ink); }
+.pk-kpi .sub { font-size:12px; color:#aab; margin-top:2px; }
+
+/* --- filtri e bottoni --------------------------------------------------- */
+.pk-filter { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+.pk-filter .fld { display:flex; flex-direction:column; gap:2px; }
+.pk-filter label { font-size:12px; color:#6a6f7c; margin:0; }
+.pk-filter input.form-control, .pk-filter select.form-control { min-width:150px; }
+
+/* campo data gg/mm/aaaa (pk_date_input + plank_date.js): icona calendario a destra,
+   selettore nativo nascosto sotto il campo (da li' si apre il popup) */
+.pk-date-wrap { position:relative; display:block; }
+.pk-date-wrap input.pk-date, .pk-date-wrap input.pk-month { padding-right:30px; }
+.pk-filter .pk-date-wrap input.pk-date { min-width:140px; width:140px; }
+.pk-filter .pk-date-wrap input.pk-month { min-width:110px; width:110px; }
+.pk-date-btn { position:absolute; right:2px; top:50%; transform:translateY(-50%); border:0; background:none;
+               color:#8a8f9c; padding:4px 6px; cursor:pointer; line-height:1; }
+.pk-date-btn:hover { color:var(--accent); }
+.pk-date-native { position:absolute; left:0; bottom:0; width:1px; height:1px; opacity:0; border:0; padding:0;
+                  pointer-events:none; }
+input.pk-date:invalid, input.pk-month:invalid { border-bottom-color:red; }
+
+.pk-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 18px; border-radius:25px;
+          border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer;
+          font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
+.pk-btn:hover { color:#fff; }
+.pk-btn.ghost { background:#fff; color:var(--ink); border-color:#dfe2e8; }
+.pk-btn.ghost:hover { color:var(--ink); }
+.pk-btn.outline { background:#fff; color:var(--accent); }
+.pk-btn.outline:hover { background:var(--accent); color:#fff; }
+.pk-btn.small { padding:6px 14px; font-size:13px; }
+
+.pk-toolbar { display:flex; justify-content:flex-end; gap:10px; margin-bottom:12px; }
+.pk-actions { display:flex; gap:12px; align-items:center; margin-top:20px; }
+.pk-actions.right { justify-content:flex-end; margin-top:12px; }
+
+/* --- messaggi: esiti ed errori (verde = limegreen, rosso = red, senza bordi) --- */
+.pk-msg { border-radius:14px; padding:12px 16px; margin-bottom:16px; font-size:14px; font-weight:600; }
+.pk-msg.ok { background:limegreen; color:#fff; }
+.pk-msg.error { background:#fff0f0; color:red; }
+.pk-msg.info { background:#eef4ff; color:#1f4fa8; }
+.pk-msg ul { margin:6px 0 0 18px; font-weight:400; }
+
+/* --- liste (griglie) come portman/deal_pce, in qualunque area --------------
+   La lista sta direttamente sulla pagina (niente card attorno). Righe "a pillola"
+   tutte dello stesso grigio #cacaca36, raggio 10px, staccate di 12px, celle 5px,
+   testo 12px; intestazioni #666 in grassetto. Niente bordi, niente strisce alternate.
+   In deal_pce lo fanno il tema di portman (.table { border-spacing:0 1em }) e le
+   righe di dettaglio nascoste fra un deal e l'altro; qui e' scritto per esteso,
+   perche' i custom.css delle altre aree non sono uguali. */
+.pk-tablewrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table.pk-table { font-size:12px; margin-bottom:0; border:none; border-collapse:separate; border-spacing:0 12px; }
+table.pk-table > tbody > tr,
+table.pk-table > tbody > tr:nth-child(n) { background:#cacaca36; border-radius:10px; }
+table.pk-table > tbody > tr > td:first-child { border-radius:10px 0 0 10px; }
+table.pk-table > tbody > tr > td:last-child { border-radius:0 10px 10px 0; }
+table.pk-table > thead > tr > th,
+table.pk-table > tbody > tr > td,
+table.pk-table > tfoot > tr > th,
+table.pk-table > tfoot > tr > td { text-align:right; vertical-align:middle; border:none; padding:5px; }
+table.pk-table > thead > tr > th { font-size:12px; color:#666; font-weight:700; white-space:nowrap; }
+/* allineamento: testi a sinistra (left), importi e quantita' a destra (default),
+   conteggi brevi e versioni al centro (center) */
+table.pk-table > thead > tr > th.left,
+table.pk-table > tbody > tr > td.left,
+table.pk-table > tfoot > tr > th.left { text-align:left; }
+table.pk-table > thead > tr > th.center,
+table.pk-table > tbody > tr > td.center,
+table.pk-table > tfoot > tr > th.center { text-align:center; }
+/* colonna della matitina a inizio riga, come nelle liste legacy */
+table.pk-table > thead > tr > th.pk-editcell,
+table.pk-table > tbody > tr > td.pk-editcell { width:1%; text-align:center; white-space:nowrap; }
+/* matitina e lentina dopo il clic: il tema bootstrap dell'area (.btn-link:focus) dava loro il fondo bianco, un quadrato
+   bianco sulla riga grigia sotto il mouse (Dario, 2026-11-07); il fuoco da tastiera resta l'anello rosa di .pk-wrap */
+td.pk-editcell a.btn-link:focus, td.pk-editcell a.btn-link:active { background-color:transparent; }
+.pk-ident { color:var(--ink); font-weight:700; }
+.pk-val { font-weight:700; color:var(--ink); }
+.pk-muted { color:#c8ccd4; }
+.pk-empty { color:#999; font-style:italic; padding:24px; text-align:center; }
+.pk-note { font-size:12px; color:#999; margin-top:12px; line-height:1.5; }
+.pk-tag { display:inline-block; padding:2px 12px; border-radius:11px; font-size:12px; font-weight:700; white-space:nowrap; }
+.pk-tag.info { background:#e8f2ff; color:#1f5fd0; }
+.pk-tag.accent { background:#fde8f1; color:var(--accent); }
+.pk-tag.none { background:#f0f0f0; color:#888; }
+/* stati di un oggetto senza esito tecnico: colori di Plank.
+   done = a regime · wip = in lavorazione · todo = serve un'azione · off = chiuso */
+.pk-tag.done { background:var(--ink); color:#fff; }
+.pk-tag.wip  { background:#e8e8f4; color:var(--ink); }
+.pk-tag.todo { background:#fde8f1; color:var(--accent); }
+.pk-tag.off  { background:#eeeff2; color:#6b7080; }
+/* stati con un esito tecnico (invio, pagamento, importazione): i colori dei pallini delle pagine
+   generate (puntogreen / puntoyellow / puntored). ok = a buon fine · warn = in attesa o parziale ·
+   ko = errore o negativo. Richiesta dell'utente del 2026-10-27 sulle fatture: "come la vecchia" */
+.pk-tag.ok   { background:limegreen; color:#fff; }
+.pk-tag.warn { background:#eede43; color:var(--ink); }
+.pk-tag.ko   { background:red; color:#fff; }
+
+/* --- icone a linea singola (plank_header_icon) ---------------------------- */
+.pk-i { display:inline-block; flex:0 0 auto; vertical-align:-4px; fill:none; stroke:currentColor; stroke-width:1.8;
+        stroke-linecap:round; stroke-linejoin:round; }
+/* la matitina di modifica a inizio riga NON e' un'icona a linea: e' la glyphicon nativa
+   delle liste PHPRunner, come in portman/deal_pce (plank_header_edit_link), e la stila il tema */
+
+/* --- form (i controlli li stila il tema: form-control/control-label) ----- */
+.pk-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; }
+.pk-fld { display:flex; flex-direction:column; gap:2px; }
+.pk-fld.full { grid-column:1 / -1; }
+.pk-fld .control-label { font-size:12px; color:#6a6f7c; text-transform:uppercase;
+          letter-spacing:.03em; text-align:left; width:auto; margin:0; }
+.pk-fld .req { color:var(--accent); }
+.pk-fld .ro { padding:6px 6px; font-size:12px; color:#666; box-shadow:inset 0 -1px 0 #ddd; }
+/* campi in sola lettura (plank_field_readonly): grigi, senza la riga degli input, non cliccabili */
+.pk-fld input.form-control.pk-ro, .pk-fld input.form-control.pk-ro:focus {
+    background:#f1f2f5; color:#6a6f7c; box-shadow:none; border:0; border-radius:8px;
+    padding:6px 10px; cursor:not-allowed; outline:none; }
+.pk-ro-lock { font-size:10px; color:#aab; margin-left:3px; }
+
+/* --- modale ------------------------------------------------------------- */
+.pk-backdrop { position:fixed; inset:0; background:rgba(20,22,50,.42); display:none;
+          align-items:flex-start; justify-content:center; padding:5vh 16px; z-index:2000; overflow:auto; }
+.pk-backdrop.open { display:flex; }
+.pk-modal { background:#fff; border-radius:25px; box-shadow:0 18px 50px rgba(20,22,50,.28);
+           width:min(980px,100%); }
+.pk-mhead { display:flex; justify-content:space-between; align-items:flex-start; gap:12px;
+           padding:18px 22px; border-bottom:1px solid #f0f0f0; }
+.pk-mhead .idn { font-size:16px; font-weight:700; color:var(--ink); }
+.pk-mhead .sub { font-size:13px; color:#8a8f9c; margin-top:5px; line-height:1.6; }
+.pk-x { border:none; background:#f2f3f7; border-radius:50%; width:34px; height:34px;
+       cursor:pointer; font-size:16px; color:#555; flex:0 0 auto; }
+.pk-mbody { padding:8px 16px 20px 16px; }
+.pk-mbody table.pk-table > thead > tr > th { position:sticky; top:0; background:#fff; }
+
+@media (max-width: 920px) {
+    .pk-wrap { padding:12px 10px 120px 10px; }
+    .pk-kpis { flex-direction:column; }
+    .pk-filter { flex-direction:column; align-items:stretch; }
+    .pk-filter .fld { width:100%; }
+    .pk-filter .form-control { width:100%; min-width:0; }
+    .pk-grid { grid-template-columns:1fr; }
+    table.pk-table { font-size:12px; }
+    .pk-modal { border-radius:18px; }
+    .pk-backdrop { padding:2vh 6px; }
+}

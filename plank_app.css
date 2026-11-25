@@ -1,0 +1,144 @@
+/* ===========================================================================
+ * /header/plank_app.css — stile degli aiuti di /header/plank_app.js (pkApp): messaggio a comparsa, modale con iframe,
+ * conferma, pannello «Azioni», «Carica altre» dei blocchi, riga della selezione.
+ * Solo classi NUOVE: nessuna regola tocca classi che esistono gia' (pk-btn, pk-modal, pk-x... si toccano solo sotto le
+ * classi nuove, es. .pk-appbd .pk-x). Chi non include questo file non cambia. Si carica dopo plank_list.css:
+ *   plank_header_open($t, array('css' => array(plank_list_css(), plank_app_css(), 'assets/xx.css'), ...));
+ * Regole delle Linee Guida Grafica Plank (sezioni 2, 4, 5, 6): px, palette Plank, niente bordi (solo il ghost dei
+ * bottoni e la sottolineatura puntinata dei link), verde limegreen e rosso red solo per esiti, errori e distruttive.
+ * Misure prese da plank/invoices-v2 (iv.css) e plank/rates-v2 (rt.css).
+ * ======================================================================== */
+
+/* gli elementi del JS con display proprio restano nascosti con [hidden] anche fuori da .pk-dense */
+.pk-toast[hidden], .pk-more[hidden], .pk-spin[hidden], .pk-selbar[hidden], .pk-sheet-bd[hidden], .pk-frload[hidden] { display:none !important; }
+
+/* --- messaggio a comparsa (pkApp.toast): in basso al centro, uno alla volta ------------------------------------- */
+.pk-toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none;
+    z-index:3000; display:flex; align-items:center; gap:12px; box-sizing:border-box; max-width:calc(100vw - 32px);
+    background:#fff; color:var(--ink, #2d2e83); border-radius:25px; padding:10px 18px; box-shadow:0 8px 24px rgba(20,22,50,.18);
+    font:600 14px roboto, verdana, sans-serif; line-height:1.4; text-align:left; transition:opacity .2s, transform .2s; }
+.pk-toast.on { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+.pk-toast.ok { background:limegreen; color:#fff; }
+.pk-toast.error { background:#fff0f0; color:red; }
+.pk-toast-t { min-width:0; overflow-wrap:anywhere; }
+.pk-toast a, .pk-toast a:hover, .pk-toast a:focus, .pk-toast button {
+    color:inherit; font:inherit; text-decoration:underline; background:none; border:0; padding:0; margin:0; cursor:pointer; white-space:nowrap; }
+
+/* cerchietto che gira: «Operazione in corso…», «Carica altre» in arrivo */
+.pk-spin { display:inline-block; flex:0 0 auto; width:14px; height:14px; box-sizing:border-box; vertical-align:-2px;
+    border:2px solid #e8e8f4; border-top-color:var(--accent, #e71d73); border-radius:50%; animation:pk-spin .8s linear infinite; }
+@keyframes pk-spin { to { transform:rotate(360deg); } }
+
+/* --- modale (pkApp.modal): pk-backdrop / pk-modal di plank_page.css, misure delle fatture ------------------------- */
+.pk-appbd .pk-mhead { padding:14px 18px; }
+.pk-appbd .pk-mbody { padding:10px 18px 18px; }
+.pk-appbd .pk-mtitles { min-width:0; }
+.pk-appbd .pk-x { display:inline-flex; align-items:center; justify-content:center; padding:0; color:#555; }
+.pk-appbd .pk-x:hover, .pk-appbd .pk-x:focus-visible { background:#fde8f1; color:var(--accent, #e71d73); }
+.pk-appbd .pk-mbody.pk-mframe { padding:6px 8px 10px; position:relative; }
+.pk-frame { display:block; width:100%; border:0; border-radius:14px; background:#fff; }
+.pk-frload { color:#7b8090; font-size:13px; padding:12px 2px; }
+.pk-mframe > .pk-frload { position:absolute; left:20px; top:14px; }
+
+/* modale spostabile (pkApp.modal, Linee Guida sezione 6 «Modale», 2026-11-22): da 721px la testata si trascina (cursore
+   «sposta», dito compreso: touch-action:none); titolo e sottotitolo restano testo che si seleziona e si copia (cursore
+   del testo, larghi quanto il testo: fuori dal testo si trascina). Mentre si trascina: .pk-dragging sul contenitore
+   (niente selezione) e il velo .pk-dragveil sopra tutto (l'iframe non si prende il puntatore). Da telefono come prima */
+@media screen and (min-width:721px) {
+    .pk-appbd .pk-mhead.pk-mdrag { cursor:move; -webkit-user-select:none; user-select:none; touch-action:none; }
+    .pk-appbd .pk-mhead.pk-mdrag .pk-mtitles > .idn, .pk-appbd .pk-mhead.pk-mdrag .pk-mtitles > .sub {
+        width:-moz-fit-content; width:fit-content; max-width:100%; cursor:text; -webkit-user-select:text; user-select:text; }
+}
+.pk-dragging, .pk-dragging * { -webkit-user-select:none !important; user-select:none !important; }
+.pk-dragveil { position:fixed; inset:0; z-index:100000; background:transparent; cursor:move; touch-action:none; }
+
+/* conferma (pkApp.confirmBox) e dialoghi del modulo */
+.pk-dlg { display:flex; flex-direction:column; gap:12px; }
+.pk-dlg-t { margin:0; font-size:13px; color:#4a4f60; line-height:1.5; }
+.pk-dbtns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:4px; }
+/* bottone distruttivo: ghost con testo red, pieno red al passaggio (Linee Guida, sezione 6) */
+.pk-btn.ghost.pk-danger { color:red; border-color:#ffb3b3; }
+.pk-btn.ghost.pk-danger:hover, .pk-btn.ghost.pk-danger:focus-visible { background:red; color:#fff; border-color:red; }
+
+/* --- pannello «Azioni» (pkApp.actions) ---------------------------------------------------------------------------- */
+.pk-actbtn[aria-expanded=true], .pk-actbtn[aria-expanded=true]:hover { background:#fde8f1; color:var(--accent, #e71d73); border-color:#fde8f1; }
+.pk-menu { position:fixed; z-index:1900; box-sizing:border-box; background:#fff; border-radius:14px; box-shadow:0 6px 18px rgba(20,22,50,.14);
+    padding:6px; min-width:230px; max-width:min(380px, calc(100vw - 16px)); overflow:auto; text-align:left;
+    font:400 13px roboto, verdana, sans-serif; color:var(--ink, #2d2e83); }
+.pk-menu .pk-mi { display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; margin:0; padding:6px 10px; border:0;
+    background:none; border-radius:10px; color:var(--ink, #2d2e83); text-align:left; font:inherit; line-height:1.35; cursor:pointer;
+    text-decoration:none; text-transform:none; letter-spacing:normal; }
+.pk-menu .pk-mi:hover, .pk-menu .pk-mi:focus { background:#fde8f1; color:var(--accent, #e71d73); outline:none; text-decoration:none; }
+.pk-menu .pk-mi .pk-i { flex:0 0 auto; color:inherit; vertical-align:middle; }
+.pk-menu .pk-mi-t { flex:1 1 auto; min-width:0; }
+.pk-menu .pk-mi-l { display:block; }
+/* descrizione facoltativa sotto il nome (item.desc, 2026-11-17): solo le voci che la passano */
+.pk-menu .pk-mi-d { display:block; margin-top:1px; font-size:11px; line-height:1.3; color:#7b8090; font-weight:400; white-space:normal; }
+.pk-menu .pk-mi:hover .pk-mi-d, .pk-menu .pk-mi:focus .pk-mi-d { color:inherit; opacity:.8; }
+.pk-menu .pk-mi.off .pk-mi-d { opacity:.6; }
+.pk-menu .pk-mi-s { flex:0 0 auto; font-size:11px; color:#7b8090; white-space:nowrap; }
+.pk-menu .pk-mi:hover .pk-mi-s, .pk-menu .pk-mi:focus .pk-mi-s { color:inherit; opacity:.8; }
+/* voce spenta (permesso o selezione mancante): visibile, col motivo sotto il nome */
+.pk-menu .pk-mi-why { display:block; margin-top:1px; font-size:11px; line-height:1.3; color:#8a8f9c; font-weight:400; }
+.pk-menu .pk-mi.off { cursor:default; }
+.pk-menu .pk-mi.off > .pk-i, .pk-menu .pk-mi.off .pk-mi-l { opacity:.5; }
+.pk-menu .pk-mi.off:hover, .pk-menu .pk-mi.off:focus { background:#f6f7f9; color:var(--ink, #2d2e83); }
+.pk-menu .pk-mi.danger:not(.off) { color:red; }
+.pk-menu .pk-mi.danger:not(.off):hover, .pk-menu .pk-mi.danger:not(.off):focus { background:red; color:#fff; }
+.pk-menu .pk-mh { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#8a8f9c; padding:8px 10px 3px; font-weight:400; }
+.pk-menu .pk-mempty { font-size:12px; color:#8a8f9c; padding:6px 10px; }
+/* desktop: a sinistra i gruppi, a destra le voci del gruppo scelto */
+.pk-menu.pk-mega { width:min(720px, calc(100vw - 16px)); max-width:none; padding:0; display:grid; grid-template-columns:210px minmax(0, 1fr);
+    align-items:start; overflow:hidden; }
+.pk-menu .pk-mega-nav { background:#f6f7f9; padding:8px 6px; overflow:auto; align-self:stretch; }
+.pk-menu .pk-mgnav { font-weight:600; }
+.pk-menu .pk-mgnav.on, .pk-menu .pk-mgnav.on:hover, .pk-menu .pk-mgnav.on:focus { background:#fff; color:var(--accent, #e71d73); box-shadow:0 3px 4px 0 #ededed; }
+.pk-menu .pk-mega-body { padding:8px 10px 10px; min-height:220px; overflow:auto; }
+.pk-menu.pk-mega .pk-mg { display:none; min-width:0; }
+.pk-menu.pk-mega .pk-mg.on { display:block; }
+/* telefono: dal basso, largo quanto lo schermo, un gruppo aperto alla volta; un tocco sul velo lo chiude */
+.pk-menu.pk-sheet { left:8px; right:8px; bottom:8px; top:auto; min-width:0; max-width:none; max-height:78vh; border-radius:22px;
+    padding:8px 8px 12px; box-shadow:0 -6px 24px rgba(20,22,50,.18); font-size:15px; overscroll-behavior:contain; }
+.pk-menu.pk-sheet .pk-mi { padding:10px 12px; }
+.pk-menu.pk-sheet button.pk-mh { display:flex; align-items:center; gap:8px; width:100%; margin:0; padding:10px 12px; border:0; background:none;
+    border-radius:10px; font:inherit; font-size:12px; font-weight:700; color:#6a6f7c; text-align:left; cursor:pointer; }
+.pk-menu.pk-sheet button.pk-mh:hover, .pk-menu.pk-sheet button.pk-mh:focus { background:#f6f7f9; outline:none; }
+.pk-menu.pk-sheet .pk-mh-c { transition:transform .15s; }
+.pk-menu.pk-sheet .pk-mg.open > .pk-mh .pk-mh-c { transform:rotate(180deg); }
+.pk-menu.pk-sheet .pk-mg:not(.open) > .pk-mi { display:none; }
+.pk-sheet-bd { position:fixed; inset:0; z-index:1899; background:rgba(20,22,50,.28); }
+
+/* --- elenco a blocchi (pkApp.blocks) ------------------------------------------------------------------------------ */
+.pk-more { display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 0 4px; font-size:13px; }
+/* bottone a forma di link: colore del testo, sottolineatura puntinata */
+.pk-link { color:var(--ink, #2d2e83); background:none; border:0; border-bottom:1px dotted #b8bcc8; border-radius:0; padding:0; margin:0;
+    font:inherit; cursor:pointer; text-decoration:none; }
+.pk-link:hover, .pk-link:focus-visible { color:var(--accent, #e71d73); border-bottom-color:var(--accent, #e71d73); text-decoration:none; }
+.pk-link[disabled], .pk-link[aria-disabled="true"] { color:#7b8090; border-bottom-color:transparent; cursor:default; }
+.pk-busy { opacity:.55; transition:opacity .15s; }
+
+/* --- selezione (pkApp.sel): riga selezionata e riga della selezione ------------------------------------------------- */
+table.pk-table > tbody > tr.pk-on:nth-child(n) { background:#e8e8f4; }
+input.pk-selbox { accent-color:var(--accent, #e71d73); cursor:pointer; }
+.pk-selbar { position:sticky; top:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;
+    margin-top:8px; padding:6px 12px 6px 16px; background:#fdeef4; border-radius:25px; }
+.pk-selbar-t { margin-right:auto; font-size:13px; color:var(--accent, #e71d73); font-weight:600; }
+@media screen and (min-width:721px) {
+    /* l'intestazione ferma si ferma sotto la riga della selezione (--pk-stick lo scrive pkApp.sel) */
+    .pk-listpage table.pk-sticky.pk-stickbar > thead > tr > th { top:var(--pk-stick, 0px); }
+}
+
+/* --- telefono ------------------------------------------------------------------------------------------------------ */
+@media (max-width:720px) {
+    .pk-toast { bottom:16px; font-size:13px; padding:9px 14px; }
+    .pk-appbd .pk-mbody { padding:8px 12px 14px; }
+    .pk-dbtns .pk-btn { flex:1 1 0; justify-content:center; }
+    .pk-selbar { gap:6px 8px; padding:8px 10px; }
+    .pk-selbar-t { width:100%; }
+    .pk-selbar .pk-btn { flex:1 1 40%; justify-content:center; }   /* due per riga */
+}
+
+/* --- stampa: niente parti del JS ---------------------------------------------------------------------------------- */
+@media print {
+    .pk-toast, .pk-menu, .pk-sheet-bd, .pk-more, .pk-selbar, .pk-appbd { display:none !important; }
+}

@@ -1,0 +1,214 @@
+/* ===========================================================================
+ * /header/plank_list.css — pagine dei moduli con le misure e la colonna dei filtri di plank/invoices-v2.
+ * Da usare SEMPRE (Linee Guida Grafica Plank, sezione 6): le regole sono quelle di iv.css, con le classi pk-*,
+ * cosi' ogni modulo e' uguale alle fatture senza copiarle.
+ *
+ *   .pk-wrap.pk-dense      misure delle fatture: modulo al 90% da 721px (zoom sui figli, --pk-z), testo 13px,
+ *                          titolo 20px (.pk-head / .pk-title), bottoni small, messaggi, KPI, linguette e campi compatti
+ *   .pk-wrap.pk-listpage   pagina elenco: a tutta larghezza, scorre solo il contenuto sotto la navbar (html.pk-scroll,
+ *                          da plank_list.js), barre sottili, intestazione della lista ferma (table.pk-sticky); dal
+ *                          2026-11-22 barra degli strumenti fissa in alto (.pk-fixbar, .pk-fixtabs)
+ *   .pk-main               colonna dei filtri a sinistra (aside.pk-card.pk-side) + contenuto (.pk-content), con la
+ *                          maniglia (.pk-sidegrip), la testata (.pk-sidehead), i gruppi (.pk-fgrp) e i campi a griglia
+ *                          secondo la larghezza della colonna (.fld, .fld.w-s / .w-m / .w-l); da telefono una card in
+ *                          alto chiusa su una riga (.pk-fqs, .pk-fmobw, .pk-fbtns)
+ * Comportamenti in /header/plank_list.js (pkList.init), stato prima del disegno con plank_list_head() di plank_list.php.
+ * ======================================================================== */
+
+/* --- misure (come plank/invoices-v2) ------------------------------------------ */
+.pk-wrap.pk-dense { --pk-z:1; font-size:13px; padding:12px 22px 130px; }
+.pk-wrap.pk-listpage { max-width:none; }
+@media (min-width:721px) {
+    /* lo zoom sta sui figli e non sul contenitore, che scorre e la cui altezza la calcola lo script in px dello schermo;
+       navbar e footer (anche .pk-tail) restano come nelle altre pagine */
+    .pk-wrap.pk-dense { --pk-z:.9; }
+    .pk-wrap.pk-dense > :not(.pk-tail) { zoom:var(--pk-z); }
+}
+.pk-dense [hidden] { display:none !important; }
+html:not(.pk-js) .pk-jsonly { display:none !important; }
+.pk-dense h1, .pk-dense h2, .pk-dense h3 { font-family:roboto, verdana, sans-serif; color:var(--ink); letter-spacing:normal;
+    text-transform:none; line-height:1.25; margin:0; }
+.pk-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* testata: titolo 20px; il badge fisso del footer (a sinistra, 0-49px) e' all'altezza del titolo: 34px x 0,9 + 22 = 53 */
+.pk-dense .pk-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px;
+    margin:2px 0 10px; padding-left:34px; }
+.pk-dense .pk-headl { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pk-dense .pk-title { font-size:20px; font-weight:700; margin-right:4px; }
+
+.pk-dense .pk-msg { padding:9px 14px; margin-bottom:10px; font-size:13px; }
+.pk-dense .pk-msg a { color:inherit; text-decoration:underline; }
+.pk-dense .pk-kpis { gap:10px; margin:10px 0; }
+.pk-dense .pk-kpis .pk-kpi { padding:10px 16px; border-radius:20px; }
+.pk-dense .pk-kpis .pk-kpi .t { font-size:11px; }
+.pk-dense .pk-kpis .pk-kpi .v { font-size:20px; margin-top:4px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pk-dense .pk-kpis .pk-kpi .sub { font-size:11px; color:#8a8f9c; }
+@media (min-width:721px) { .pk-dense .pk-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); } }
+.pk-dense .pk-tabs { flex-wrap:wrap; overflow:visible; gap:2px; padding:3px; margin:10px 0 6px; }
+.pk-dense .pk-tabs a { padding:5px 11px; font-size:12px; }
+
+/* bottoni compatti e bottoni-icona tondi senza bordo (bianchi sulla riga grigia) */
+.pk-dense .pk-btn.small { padding:5px 12px; font-size:12px; gap:5px; line-height:1.4; }
+.pk-dense .pk-btn.small .pk-i { vertical-align:-3px; }
+.pk-dense .pk-btn:disabled, .pk-dense .pk-btn[aria-disabled=true] { opacity:.45; cursor:default; }
+.pk-dense .pk-ib { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; margin:0 1px;
+    border:0; background:#fff; border-radius:50%; color:var(--ink); cursor:pointer; vertical-align:middle; text-decoration:none; }
+.pk-dense .pk-ib:hover, .pk-dense .pk-ib:focus-visible { background:#fde8f1; color:var(--accent); }
+.pk-dense .pk-ib.danger:hover, .pk-dense .pk-ib.danger:focus-visible { background:red; color:#fff; }
+
+/* campi dei filtri: etichette normali (il tema le vuole in corsivo maiuscoletto), campi bassi */
+.pk-dense .pk-filter label { font-style:normal !important; font-variant-caps:normal !important; font-variant:normal !important;
+    color:#6a6f7c !important; font-size:12px; font-weight:400; margin:0; }
+.pk-dense label * { font-style:normal; font-variant:normal; }
+.pk-dense .pk-filter { gap:6px 12px; }
+.pk-dense .pk-filter .form-control { height:30px; padding:3px 2px; font-size:13px; min-width:0; }
+.pk-dense .pk-filter .fld { min-width:0; }
+.pk-dense .pk-fqs { flex:1 1 230px; }
+.pk-dense .pk-fqs .form-control { width:100%; }
+.pk-dense .w-s .form-control { width:96px; }
+.pk-dense .w-m .form-control { width:136px; }
+.pk-dense .w-l .form-control { width:180px; }
+.pk-dense .pk-fbtns { flex-direction:row; gap:6px; margin-left:auto; }
+.pk-dense input[type=checkbox], .pk-dense input[type=radio] { accent-color:var(--accent); }
+.pk-dense .pk-filter > .pk-fmobw { display:none; }
+.pk-dense .pk-side { padding:10px 18px 12px; margin-bottom:10px; border-radius:22px; }
+
+/* --- tutto nello schermo: scorre solo il contenuto sotto la navbar (plank_list.js, sopra i 767px) ------------- */
+html.pk-scroll, html.pk-scroll body { height:100%; overflow:hidden; }
+html.pk-scroll .pk-wrap.pk-listpage { box-sizing:border-box; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
+.pk-listpage .pk-tail { padding-top:8px; }
+/* barre di scorrimento sottili nei colori di Plank, solo quando servono */
+.pk-dense, .pk-dense * { scrollbar-width:thin; }
+.pk-dense { scrollbar-color:rgba(45,46,131,.28) transparent; }
+.pk-dense * { scrollbar-color:transparent transparent; }
+.pk-dense *:hover, .pk-dense *:focus-within { scrollbar-color:rgba(45,46,131,.28) transparent; }
+.pk-dense::-webkit-scrollbar, .pk-dense ::-webkit-scrollbar { width:8px; height:8px; }
+.pk-dense::-webkit-scrollbar-track, .pk-dense ::-webkit-scrollbar-track, .pk-dense ::-webkit-scrollbar-corner { background:transparent; }
+.pk-dense::-webkit-scrollbar-thumb, .pk-dense ::-webkit-scrollbar-thumb { background:rgba(45,46,131,.28); border-radius:999px; }
+.pk-dense::-webkit-scrollbar-thumb:hover, .pk-dense ::-webkit-scrollbar-thumb:hover { background:rgba(231,29,115,.6); }
+@media (hover:none) { .pk-dense * { scrollbar-color:rgba(45,46,131,.28) transparent; } }
+
+/* --- elenco: intestazione ferma sullo schermo, riga sotto il puntatore piu' scura ----------------------------- */
+.pk-listpage table.pk-table { width:100%; }
+.pk-listpage table.pk-table > thead > tr > th { white-space:normal; line-height:1.25; vertical-align:bottom; }
+@media screen and (min-width:721px) {
+    .pk-listpage .pk-tablewrap { overflow:visible; }
+    /* --pk-fixh: sotto la barra degli strumenti fissa (qui sotto), se c'e'; altrimenti 0 come prima */
+    .pk-listpage table.pk-sticky > thead > tr > th { position:sticky; top:var(--pk-fixh, 0px); z-index:3; background:#fff; }
+    .pk-listpage table.pk-sticky > thead > tr > th::after { content:''; position:absolute; left:0; right:0; top:100%; height:6px;
+        pointer-events:none; background:linear-gradient(#ededed, rgba(237,237,237,0)); opacity:0; transition:opacity .15s; }
+    .pk-listpage table.pk-sticky.is-stuck > thead > tr > th::after { opacity:1; }
+}
+
+/* --- barra degli strumenti fissa in alto (Linee Guida, sezione 6, 2026-11-22) -------------------------------------
+   .pk-fixbar = barra delle azioni + riga della selezione (.pk-selbar), sempre ferma in alto scorrendo l'elenco;
+   .pk-fixtabs = linguette e stati, ferma anche lei da 721px con la finestra alta almeno 720px (.pk-fixon la mette
+   plank_list.js quando ha scritto --pk-fixa e --pk-fixh). L'intestazione della lista si ferma subito sotto (--pk-fixh).
+   Fondo bianco, niente bordi: 6px di bianco sopra i bottoni quando e' ferma, senza spostarla quando non lo e'. Ombra solo
+   quando i blocchi sono fermi davvero e l'intestazione no (is-stuck); con la pagina scesa una striscia bianca copre lo
+   spazio in cima (padding) di .pk-listpage che scorre (.pk-fixsu, --pk-fixgap): sopra la barra non passano le righe.
+   z-index 5: sopra l'intestazione ferma (3), sotto pannelli e modali. Solo a schermo (la stampa resta com'era) */
+@media screen {
+    .pk-listpage .pk-fixbar, .pk-listpage .pk-fixtabs { display:flow-root; position:relative; background:#fff; }
+    .pk-listpage .pk-fixbar { position:sticky; top:0; z-index:5; margin-top:-6px; padding:6px 0 4px; }
+    .pk-listpage .pk-fixbar > .pk-selbar { position:relative; top:auto; z-index:auto; }
+    .pk-listpage .pk-fixtabs { padding-bottom:4px; }
+    .pk-listpage .pk-fixbar::after, .pk-listpage .pk-fixtabs::after { content:''; position:absolute; left:0; right:0; top:100%;
+        height:6px; pointer-events:none; background:linear-gradient(#ededed, rgba(237,237,237,0)); opacity:0; transition:opacity .15s; }
+    .pk-listpage .pk-fixbar.is-stuck::after, .pk-listpage .pk-fixtabs.is-stuck::after { opacity:1; }
+    .pk-listpage .pk-fixbar.pk-fixsu::before { content:''; position:absolute; left:0; right:0; bottom:100%; height:var(--pk-fixgap, 0px); background:#fff; }
+}
+@media screen and (min-width:721px) and (min-height:720px) {
+    .pk-listpage.pk-fixon .pk-fixtabs { position:sticky; top:var(--pk-fixa, 0px); z-index:5; }
+}
+
+/* --- due colonne: filtri a sinistra, contenuto a destra; la colonna si puo' nascondere (html.pk-noside) ------- */
+@media (min-width:721px) {
+    /* larghezza della colonna: --pk-sidew (sulla radice, dalla maniglia; 220-560px, di base 272) */
+    .pk-dense .pk-main { position:relative; display:grid; grid-template-columns:var(--pk-sidew, 272px) minmax(0, 1fr); gap:0 16px; align-items:stretch; }
+    html.pk-noside .pk-dense .pk-main { grid-template-columns:minmax(0, 1fr); }
+    html.pk-noside .pk-dense .pk-side, html.pk-noside .pk-dense .pk-sidegrip { display:none; }
+    /* maniglia nello spazio fra filtri ed elenco: invisibile, al passaggio una linea magenta di 2px e il cursore col-resize */
+    .pk-dense .pk-sidegrip { position:absolute; top:0; bottom:0; left:calc(var(--pk-sidew, 272px) + 3px); width:10px; z-index:4;
+        cursor:col-resize; touch-action:none; }
+    .pk-dense .pk-sidegrip::before { content:''; position:absolute; top:0; bottom:0; left:4px; width:2px; border-radius:2px;
+        background:transparent; transition:background .15s; }
+    .pk-dense .pk-sidegrip:hover::before, .pk-dense .pk-sidegrip.on::before, .pk-dense .pk-sidegrip:focus-visible::before { background:var(--accent); }
+    .pk-dense .pk-sidegrip:focus-visible { outline:none; }
+    html.pk-resizing, html.pk-resizing * { cursor:col-resize !important; user-select:none !important; }
+    html.pk-noside .pk-dense .pk-sidebtn { display:inline-flex !important; }
+    /* la colonna e' alta quanto l'elenco (niente scorrimento dentro la scheda); il contenuto (pk-sidein) resta fermo in
+       vista se ci sta nello schermo (pk-stick, da plank_list.js), altrimenti scorre con la pagina. A sinistra 30px per i
+       badge fissi del footer (chat, checklist: 0-49px) */
+    .pk-dense .pk-side { margin:0; padding:12px 16px 14px 30px; }
+    .pk-dense .pk-sidein.pk-stick { position:sticky; top:0; }
+    .pk-dense .pk-content { min-width:0; }
+    /* testata ferma in cima alla colonna: titolo, Filtra, Azzera, x */
+    .pk-dense .pk-sidehead { position:sticky; top:-12px; z-index:2; display:flex; align-items:center; gap:6px; margin:-12px 0 6px; padding:12px 0 6px; background:#fff; }
+    .pk-dense .pk-sidet { font-size:15px; font-weight:700; color:var(--ink); margin-right:auto; }
+    .pk-dense .pk-sidehead .pk-btn { padding:4px 10px; }
+    .pk-dense .pk-sidein { display:flex; flex-direction:column; }
+    .pk-dense .pk-sidein > .pk-sidehead { order:-4; }
+    .pk-dense .pk-side .pk-filter > .pk-fbtns { display:none !important; }
+    /* quanti campi per riga lo decide la larghezza della colonna (container query, segue la maniglia), non la finestra:
+       stretta (meno di 220px utili) uno per riga; normale due i campi corti (w-s, w-m), il resto a tutta riga; larga (da
+       400px utili) tre i corti, due terzi i w-l. Griglia a 6 parti; ogni gruppo (titoletto .pk-fgrp) comincia su una
+       riga nuova */
+    .pk-dense .pk-side { container:pkside / inline-size; }
+    .pk-dense .pk-side .pk-filter { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); align-items:end; gap:8px 10px; }
+    .pk-dense .pk-side .pk-filter > * { grid-column:1 / -1; }
+    @container pkside (min-width: 220px) {
+        .pk-dense .pk-side .pk-filter > .fld.w-s, .pk-dense .pk-side .pk-filter > .fld.w-m { grid-column:span 3; }
+    }
+    @container pkside (min-width: 400px) {
+        .pk-dense .pk-side .pk-filter > .fld.w-s, .pk-dense .pk-side .pk-filter > .fld.w-m { grid-column:span 2; }
+        .pk-dense .pk-side .pk-filter > .fld.w-l { grid-column:span 4; }
+    }
+    .pk-dense .pk-side .pk-filter > .fld { width:100%; flex:0 0 auto; min-width:0; }
+    .pk-dense .pk-side .pk-filter .form-control { min-width:0; width:100%; }
+}
+.pk-dense .pk-fgrp { margin:6px 0 -2px; font-size:11px; font-weight:700; color:#8a8f9c; text-transform:uppercase; letter-spacing:.04em; }
+.pk-dense .pk-fgrp:first-child { margin-top:0; }
+@media (max-width:720px) { .pk-dense .pk-sidehead, .pk-dense .pk-sidegrip { display:none; } }
+
+/* --- telefono: la colonna diventa una card in alto, chiusa su una riga (ricerca, "Filtri", lente) ------------- */
+@media (max-width:720px) {
+    .pk-wrap.pk-dense { padding:10px 10px 120px 10px; }
+    .pk-dense .pk-head { padding-left:40px; flex-direction:column; align-items:stretch; }
+    .pk-dense .pk-tabs { flex-wrap:nowrap; overflow-x:auto; max-width:100%; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .pk-dense .pk-tabs::-webkit-scrollbar { display:none; }
+    .pk-dense .pk-tabs a { padding:4px 9px; flex:0 0 auto; }
+    .pk-dense .pk-kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .pk-dense .pk-kpis .pk-kpi { padding:10px 12px; border-radius:18px; }
+    .pk-dense .pk-kpis .pk-kpi .v { font-size:17px; white-space:normal; }
+    .pk-dense .pk-kpis .pk-kpi .sub { display:none; }
+    html.pk-js .pk-dense .pk-filter > .pk-fmobw { display:block; }
+    .pk-dense .pk-side .pk-filter { flex-direction:row; flex-wrap:wrap; align-items:flex-end; gap:8px; }
+    .pk-dense .pk-side .pk-filter > .fld, .pk-dense .pk-side .pk-filter > .pk-fgrp { flex:1 1 100%; }
+    .pk-dense .pk-side .pk-filter > .pk-fmobw { flex:0 0 auto; }
+    .pk-dense .pk-side .pk-filter > .pk-fbtns { flex:1 1 auto; display:flex; }
+    .pk-dense .pk-side { padding-left:44px; }   /* i badge fissi di chat e checklist (a sinistra, 0-49px) */
+    /* chiusa: ricerca, "Filtri" e la lente su UNA riga; l'etichetta "Cerca" resta per i lettori di schermo */
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) { padding:8px 12px 8px 44px; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter { flex-wrap:nowrap; align-items:center; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter > .fld[data-f], html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter > .pk-fgrp { display:none; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter > .pk-fqs { flex:1 1 0; min-width:0; width:auto; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter > .pk-fmobw { width:auto; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter > .pk-fqs > label { position:absolute; width:1px; height:1px; overflow:hidden;
+        clip:rect(0 0 0 0); white-space:nowrap; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-filter > .pk-fbtns { flex:0 0 auto; width:auto; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-fbtns .pk-freset { display:none; }
+    html.pk-js .pk-dense .pk-side:not(.pk-fopen) .pk-fbtns .pk-btn { flex:0 0 auto; font-size:0; gap:0; padding:7px 10px; }
+    .pk-dense .pk-fbtns .pk-btn { flex:1 1 0; justify-content:center; }
+}
+
+/* --- stampa: solo il contenuto (la colonna dei filtri no) ----------------------------------------------------- */
+@media print {
+    html.pk-scroll, html.pk-scroll body { height:auto !important; overflow:visible !important; }
+    .pk-wrap.pk-dense { height:auto !important; overflow:visible !important; }
+    .pk-dense .pk-main { display:block !important; }
+    .pk-dense .pk-side, .pk-dense .pk-sidegrip, .pk-dense .pk-sidebtn { display:none !important; }
+    .pk-dense .pk-head { padding-left:0; }
+    .pk-listpage table.pk-sticky > thead > tr > th { position:static; }
+    .pk-listpage table.pk-sticky > thead > tr > th::after { display:none; }
+}
