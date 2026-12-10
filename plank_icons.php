@@ -102,6 +102,9 @@ function plank_header_icon_paths()
         'forward'      => '<path d="m14.5 7 5 5-5 5"/><path d="M19.5 12H10a5.5 5.5 0 0 0-5.5 5.5V19"/>',
         'paperclip'    => '<path d="m19.5 11.5-7.8 7.8a4.8 4.8 0 0 1-6.8-6.8l8.2-8.2a3.2 3.2 0 0 1 4.5 4.5l-8.2 8.2a1.6 1.6 0 0 1-2.3-2.3l7.5-7.5"/>',
         'inbox'        => '<path d="M3.5 13.5 6 5.5h12l2.5 8v5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3.5 13.5h5l1.5 2.5h4l1.5-2.5h5"/>',
+        // 2026-11-27, plank/customers-v2 (approvata da Dario): freccia orizzontale a due punte = copia un valore sui record
+        // collegati (il ⇔ della pagina vecchia dei clienti), Linee Guida sezione 6 «Copia sui record collegati»
+        'arrows-h'     => '<path d="M3.5 12h17M7.5 8 3.5 12l4 4M16.5 8l4 4-4 4"/>',
     );
 }
 

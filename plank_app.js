@@ -16,6 +16,8 @@
  *   pkApp.blocks(o)                 elenco a blocchi keyset: 50 righe, 3 blocchi da soli, poi «Carica altre»
  *   pkApp.sel(o)                    selezione tenuta fra i blocchi (Maiusc = intervallo) e riga della selezione
  *   pkApp.zf()                      zoom del modulo (--pk-z di plank_list.css): le misure dello schermo si dividono
+ *   pkApp.upload(url, fd, o)        invio di un file con la barra dell'avanzamento vero, senza velo (dal 2026-11-27)
+ *   pkApp.csvSepField(def) / csvSepEl(def)   separatore del CSV a scelta nel dialogo di Esporta (dal 2026-11-27)
  * Documentazione: /header/README.md, sezione «Aiuti JS comuni (plank_app.*)».
  */
 (function () {
@@ -1233,8 +1235,125 @@
         if (LAYERS.length && !fitFrame) { fitFrame = window.requestAnimationFrame ? window.requestAnimationFrame(mFitAll) : setTimeout(mFitAll, 16); }
     });
 
+    /* --- invio di un file con l'avanzamento vero (Linee Guida, sezione 6, «Invio di un file con l'avanzamento vero»; nato
+       in plank/customers-v2, approvato da Dario il 2026-11-27) -----------------------------------------------------------
+       pkApp.upload(url, data, o) -> { done: Promise<json>, abort() }. POST di data (FormData; il token lo aggiunge lui)
+       SENZA velo che blocca la pagina; la barra va nel contenitore o.box (lo riempie con .pk-up: testo a sinistra, tempo a
+       destra, barra 8px #f4f4f7 che si riempie in magenta). Fino a o.send % (70) i byte inviati, «X MB di Y MB · circa
+       N s»; poi la lavorazione sul server, di cui non arrivano notizie: la barra va avanti con il tempo stimato (o.readMs,
+       oppure o.size / o.readMbps MB/s, di base 8) senza arrivare in fondo, e va al 100% con la risposta (ok: resta a 100%
+       e il modulo va avanti; errore o abort(): il contenitore si nasconde). o.max (byte): oltre, rifiuta prima di inviare.
+       o: { box, size, max, readMs, readMbps, send, texts: { send, read, done } }.
+       Errori come pkApp.api (e.login, e.aborted, e.network, e.status, e.tooBig): .catch(pkApp.fail); abort() dice
+       «Invio interrotto.». */
+    function mbTxt(n) { return (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', isIt() ? ',' : '.') + ' MB'; }
+    function upload(url, data, o) {
+        ensure();
+        o = o || {};
+        var box = pick(o.box), tx = o.texts || {}, size = Number(o.size) || 0;
+        var SEND = o.send > 0 && o.send < 100 ? o.send : 70;
+        var readMs = o.readMs > 0 ? o.readMs : Math.max(700, size / ((o.readMbps > 0 ? o.readMbps : 8) * 1048576) * 1000);
+        var xhr = null, timer = 0, tr = 0, t0 = Date.now(), bar = null, lt = null, rt = null;
+        var txSend = tx.send || t('Invio dei dati…', 'Sending the data…'), txRead = tx.read || t('Lavoro i dati…', 'Processing the data…');
+        if (box) {
+            box.innerHTML = '<div class="pk-up"><div class="pk-up-t"><span class="pk-up-l"></span><span class="pk-up-r"></span></div>'
+                + '<div class="pk-up-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>';
+            bar = $('.pk-up-bar > span', box); lt = $('.pk-up-l', box); rt = $('.pk-up-r', box);
+            box.hidden = false;
+        }
+        function set(p, l, r) {
+            if (!bar) { return; }
+            p = Math.max(0, Math.min(100, p));
+            bar.style.width = p.toFixed(1) + '%';
+            bar.parentNode.setAttribute('aria-valuenow', String(Math.round(p)));
+            lt.textContent = l;
+            rt.textContent = r || '';
+        }
+        function hide() { clearInterval(timer); if (box) { box.hidden = true; box.innerHTML = ''; } }
+        var out = {};
+        out.done = new Promise(function (resolve, reject) {
+            function failWith(msg, flags) {
+                hide();
+                var e = new Error(msg);
+                Object.keys(flags || {}).forEach(function (k) { e[k] = flags[k]; });
+                e.shown = false;
+                if (e.login) { showLogin(msg && msg.indexOf(' ') > 0 ? msg : ''); e.shown = true; }
+                else if (e.aborted) { toast(t('Invio interrotto.', 'Upload stopped.'), 'info'); e.shown = true; }
+                reject(e);
+            }
+            if (o.max > 0 && size > o.max) {
+                failWith(t('Il file è di ' + mbTxt(size) + ': il massimo è ' + mbTxt(o.max) + '.', 'The file is ' + mbTxt(size) + ': the maximum is ' + mbTxt(o.max) + '.'), { tooBig: true });
+                return;
+            }
+            function reading() {
+                if (tr) { return; }
+                tr = Date.now();
+                var tick = function () {
+                    var gone = Date.now() - tr, f = 1 - Math.exp(-2.3 * gone / readMs);   // al tempo stimato ~90% del tratto
+                    var left = Math.ceil((readMs - gone) / 1000);
+                    set(SEND + (99 - SEND) * f, txRead, left > 0 ? t('circa ', 'about ') + left + ' s' : t('ancora qualche secondo', 'a few more seconds'));
+                };
+                tick();
+                timer = setInterval(tick, 200);
+            }
+            set(0, txSend, size ? mbTxt(size) : '');
+            if (window.FormData && data instanceof FormData && !data.has('csrf')) { data.append('csrf', C.csrf); }
+            xhr = new XMLHttpRequest();
+            xhr.open('POST', url);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'application/json');
+            xhr.setRequestHeader('X-CSRF-Token', C.csrf);
+            xhr.upload.onprogress = function (e) {
+                if (!e.lengthComputable || tr) { return; }
+                var s = (Date.now() - t0) / 1000, left = e.loaded && s > 0.5 ? Math.ceil((e.total - e.loaded) / (e.loaded / s)) : 0;
+                set(SEND * e.loaded / e.total, txSend, mbTxt(e.loaded) + t(' di ', ' of ') + mbTxt(e.total) + (left > 0 ? ' · ' + t('circa ', 'about ') + left + ' s' : ''));
+            };
+            xhr.upload.onload = reading;
+            xhr.onload = function () {
+                var j = null;
+                try { j = JSON.parse(xhr.responseText); } catch (e) { j = null; }
+                if (xhr.status === 401 || (j && j.login)) { failWith(j && j.error ? j.error : '', { login: true, status: xhr.status }); return; }
+                if (!j || !j.ok) {
+                    failWith(j && j.error ? j.error : (xhr.status >= 500 ? t('Errore del server (HTTP ', 'Server error (HTTP ') + xhr.status + t('): riprova tra poco.', '): try again shortly.')
+                        : t('Risposta non valida dal server: ricarica la pagina e riprova.', 'Invalid answer from the server: reload the page and try again.')), { status: xhr.status, res: j });
+                    return;
+                }
+                clearInterval(timer);
+                set(100, tx.done || t('Fatto', 'Done'), '');
+                resolve(j);
+            };
+            xhr.onerror = function () { failWith(t('Connessione non riuscita: controlla la rete e riprova.', 'Connection failed: check the network and try again.'), { network: true }); };
+            xhr.onabort = function () { failWith('aborted', { aborted: true }); };
+            xhr.send(data);
+        });
+        out.abort = function () { if (xhr && xhr.readyState !== 4) { xhr.abort(); } };
+        return out;
+    }
+
+    /* --- separatore del CSV a scelta (Linee Guida, sezione 6, «Separatore del CSV a scelta»; nato in plank/customers-v2,
+       approvato da Dario il 2026-11-27) ------------------------------------------------------------------------------
+       Nel dialogo di Esporta, solo per il CSV. Di base il separatore della pagina vecchia di quell'elenco (per i clienti
+       's' = §). Codici: s §, semi ;, comma ,, pipe |, tab tabulazione; il server li traduce con plank_list_csv_sep()
+       (/header/plank_list.php), mai un carattere preso dal browser.
+         pkApp.csvSeps()            [[codice, etichetta]] nell'ordine del dialogo
+         pkApp.csvSepField(def)     campo per i dialoghi dei moduli: { name: 'sep', type: 'radio', label, value, options }
+         pkApp.csvSepEl(def, name)  lo stesso come elemento: fieldset .pk-csvsep con i radio name="sep" (scelte a pillola) */
+    var CSV_SEPS = ['s', 'semi', 'comma', 'pipe', 'tab'];
+    function csvSeps() { return [['s', '§'], ['semi', ';'], ['comma', ','], ['pipe', '|'], ['tab', t('tabulazione', 'tab')]]; }
+    function csvSepDef(def) { return CSV_SEPS.indexOf(def) >= 0 ? def : 'semi'; }
+    function csvSepField(def) { return { name: 'sep', type: 'radio', label: t('Separatore', 'Separator'), value: csvSepDef(def), options: csvSeps() }; }
+    function csvSepEl(def, name) {
+        var v = csvSepDef(def), n = name || 'sep';
+        var fs = el('fieldset', { class: 'pk-csvsep' }, '<legend>' + esc(t('Separatore', 'Separator')) + '</legend>');
+        csvSeps().forEach(function (o) {
+            fs.appendChild(el('label', { class: 'pk-csvsep-o' }, '<input type="radio" name="' + esc(n) + '" value="' + esc(o[0]) + '"' + (o[0] === v ? ' checked' : '')
+                + '><span>' + esc(o[1]) + '</span>'));
+        });
+        return fs;
+    }
+
     window.pkApp = {
-        version: '1.1 (2026-11-22)',
+        version: '1.2 (2026-11-27)',
         init: init,
         api: api,
         toast: toast,
@@ -1254,7 +1373,11 @@
         esc: esc,
         el: el,
         icon: icon,
-        nf: nf
+        nf: nf,
+        upload: upload,
+        csvSeps: csvSeps,
+        csvSepField: csvSepField,
+        csvSepEl: csvSepEl
     };
     if (doc.getElementById('pk-app-boot')) { init(); }
 })();

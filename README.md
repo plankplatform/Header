@@ -129,7 +129,7 @@ modificano, la lentina sulle altre.
 ### Icone (`plank_icons.php`)
 
 Griglia 24×24, solo tratto 1.8 `currentColor`, estremi arrotondati; in PHP `plank_header_icon($nome, $classe, $px)`,
-in JS `pkApp.icon($nome, $px)` (i disegni arrivano dal JSON di `plank_app_script()`). Nomi (69):
+in JS `pkApp.icon($nome, $px)` (i disegni arrivano dal JSON di `plank_app_script()`). Nomi (70):
 `pencil`, `trash`, `plus`, `x`, `check`, `chevron`, `chevron-down`, `arrow-up`, `arrow-down`, `arrow-left`,
 `arrow-right`, `search`, `filter`, `eye`, `user`, `users`, `building`, `calendar`, `clock`, `file`, `folder`, `archive`,
 `upload` (anche **Esporta**: i dati escono da Plank), `download` (anche **Importa**: i dati entrano in Plank), `sync`,
@@ -141,7 +141,8 @@ in JS `pkApp.icon($nome, $px)` (i disegni arrivano dal JSON di `plank_app_script
 `send` (inviato: aeroplanino), `receipt` (righe di un documento: scontrino) (2026-11-17); `qrcode` (registrare o usare
 un authenticator: codice QR, 2026-11-18); posta (2026-11-24, `communications/webmail-v2`): `reply`, `reply-all`, `forward`
 (rispondi, rispondi a tutti, inoltra), `paperclip` (allegato di un'e-mail: `file` resta il documento), `inbox` (posta in
-arrivo: `mail` resta la busta che scrive). Un'icona = un significato: `check`
+arrivo: `mail` resta la busta che scrive); `arrows-h` (freccia orizzontale a due punte: copia un valore sui record collegati, il
+⇔ della pagina vecchia dei clienti; 2026-11-27, `plank/customers-v2`). Un'icona = un significato: `check`
 solo per «fatto/confermato», `chart` solo per i grafici. Un nome sconosciuto dà una stringa vuota.
 
 ### Pagina elenco con la colonna dei filtri (`plank_list.*`)
@@ -231,7 +232,7 @@ scrive negli stili (posizione del pannello, altezza dell'iframe) sono divise per
 | `pkApp.api.get(url, params, o)` | GET JSON → `Promise` del JSON con `ok: true`. `params`: oggetto (array come `k[]=v`, oggetti come `k[kk]=v`, vero/falso come `1`/`0`, `null` saltati), stringa o `URLSearchParams` |
 | `pkApp.api.post(url, data, o)` | POST con il token nel campo `csrf` **e** nell'header `X-CSRF-Token` (+ `X-Requested-With`). `data`: oggetto (come sopra), `FormData` (il campo `csrf` si aggiunge), o con `o.json` corpo JSON (solo l'header) |
 | `o` delle due | `busy` (POST: sì, GET: no) «Operazione in corso…» dopo 600 ms · `busyText` · `quiet` (niente messaggio per la rete) · `signal` (`AbortController`) · `headers` · `json` |
-| `pkApp.toast(msg, kind, o)` | messaggio a comparsa in basso al centro, **uno alla volta**. `kind`: `'ok'` (limegreen), `'error'` (`#fff0f0`/red, `role=alert`), `'info'` (bianco, blu; default), `'busy'` (cerchietto, resta). Dura 3 s, 6 s se errore, 8 s con `o.href` + `o.label` (+ `o.target`) o `o.fn` + `o.label` (bottone); `o.ms` per cambiarlo. Ritorna l'elemento |
+| `pkApp.toast(msg, kind, o)` | messaggio a comparsa in basso al centro, **uno alla volta**. `kind`: `'ok'` (fondo bianco, testo blu, contorno e tondo `limegreen` con la spunta bianca), `'error'` (fondo bianco, testo blu, contorno e tondo `red` con la X bianca, `role=alert`), `'info'` (bianco, blu; default), `'busy'` (cerchietto, resta). Dura 3 s, 6 s se errore, 8 s con `o.href` + `o.label` (+ `o.target`) o `o.fn` + `o.label` (bottone); `o.ms` per cambiarlo. Ritorna l'elemento |
 | `pkApp.hideToast()` | lo toglie |
 | `pkApp.busy(text)` | «Operazione in corso…» se dopo 600 ms non è finita; ritorna `stop()` (lo annulla o lo toglie; un altro messaggio lo sostituisce) |
 | `pkApp.fail(e)` | `.catch(pkApp.fail)`: l'errore come messaggio, se `pkApp` non l'ha già mostrato (`e.shown`) |
@@ -248,6 +249,8 @@ scrive negli stili (posizione del pannello, altezza dell'iframe) sono divise per
 | server di `blocks` | GET `url` + `params` + `cursor` (assente nel primo blocco) + `size` → `{ ok: true, html, n, cursor, more }`; `cursor` = chiave dell'ultima riga del blocco (keyset, `id < cursor`), mai un `OFFSET`; `more` vale solo con un `cursor`. Una ricarica interrompe quella prima (vince l'ultima) e riporta in vista l'inizio dell'elenco (`keepScroll` per non farlo) |
 | `pkApp.sel(o)` | selezione **tenuta fra i blocchi** (Maiusc+clic = intervallo), riga selezionata `tr.pk-on` (`#e8e8f4`), casella di testa con lo stato intermedio, riga della selezione `.pk-selbar` (si mostra con almeno una riga; dentro `[data-pk-sel="loaded"]` «Seleziona tutte le caricate», `[data-pk-sel="none"]` «Deseleziona»), intestazione ferma sotto la riga (`table.pk-sticky.pk-stickbar`, `--pk-stick`; se la riga sta dentro `.pk-fixbar` l'intestazione si ferma sotto la barra fissa, `--pk-fixh` di `plank_list.js`). `o`: `container`, `rowSel` (`'tr[data-id]'`), `checkbox` (`'input.pk-selbox'`), `idAttr`, `all`, `bar`, `text` (`.pk-selbar-t`), `table`, `label(n, map)`, `data(tr)`, `onChange(sel)`. Ritorna `{ ids(), size(), has(id), get(id), set(id, on, data), clear(), selectLoaded(), paint(), listen(fn), map }`. Una ricarica dei blocchi non la svuota: lo decide il modulo (`clear()` quando cambiano i filtri) |
 | `pkApp.zf(el)` | zoom del modulo (`--pk-z`: 0,9 da 721px, 1 sotto): le misure dello schermo (`getBoundingClientRect`, `innerHeight`) scritte negli stili di un figlio del modulo si dividono per questo |
+| `pkApp.upload(url, fd, o)` | invio di un file **con la barra dell'avanzamento vero**, senza velo che blocca la pagina (Linee Guida, sezione 6, «Invio di un file con l'avanzamento vero», dal 2026-11-27). POST di `fd` (FormData: il token lo aggiunge lui) con `XMLHttpRequest`; la barra va nel contenitore `o.box` (lo riempie con `.pk-up`: testo a sinistra, tempo a destra, barra 8px `#f4f4f7` magenta). Fino a `o.send` % (70) i byte inviati, «X MB di Y MB · circa N s»; poi la lavorazione sul server con il tempo stimato (`o.readMs`, oppure `o.size` / `o.readMbps` MB/s, di base 8) senza arrivare in fondo; 100% con la risposta. `o.max` (byte): oltre, rifiuta prima di inviare (`e.tooBig`). `o.texts`: `{ send, read, done }`. Ritorna `{ done: Promise<json>, abort() }`; gli errori come `api` (`e.login`, `e.aborted` con «Invio interrotto.», `e.network`, `e.status`): `.catch(pkApp.fail)`. Errore o `abort()`: il contenitore si nasconde; riuscito: resta a 100% e il modulo va avanti |
+| `pkApp.csvSepField(def)`, `csvSepEl(def, name)`, `csvSeps()` | **separatore del CSV a scelta** nel dialogo di Esporta (Linee Guida, sezione 6, dal 2026-11-27): codici `s` §, `semi` ;, `comma` ,, `pipe` \|, `tab`; `def` = il separatore della pagina vecchia di quell'elenco (di base `semi`). `csvSepField` dà il campo per i dialoghi dei moduli (`{ name: 'sep', type: 'radio', label, value, options }`), `csvSepEl` lo stesso come `fieldset.pk-csvsep` di scelte a pillola (radio `name="sep"`) per un form qualunque. Lato server il codice diventa il carattere solo con `plank_list_csv_sep($code, $default)` (`plank_list.php`; mappa in `plank_list_csv_seps()`), mai un carattere preso dal browser |
 | altri | `pkApp.host()` (il contenitore), `pkApp.token()`, `pkApp.t(it, en)`, `pkApp.esc(s)`, `pkApp.el(tag, attrs, html)`, `pkApp.icon(nome, px, classe)`, `pkApp.nf(n, decimali)`, `pkApp.version` |
 
 **Errori di `api`.** La `Promise` è rifiutata con un `Error` il cui `message` è già il testo per l'utente (IT/EN):
@@ -306,6 +309,7 @@ forma di link, sottolineatura puntinata), `.pk-busy`, `tr.pk-on`, `input.pk-selb
 | Bottoni in MAIUSCOLO, blu o con sfumature | `.btn`, `.btn-primary`, `.badge`, `.table`, `label`, `h1-h3`, `code`, `pre`, `fieldset/legend` sono già stilati dal tema: ridefinirli **per intero** sotto un contenitore del modulo (es. `.cc-app .btn`), o usare le classi `pk-*` |
 | Modale che non si apre | `.modal` / `.modal-backdrop` di Bootstrap sono `display:none` / sfondo nero: usare `.pk-backdrop/.pk-modal` o nomi propri |
 | Liste diverse da un'area all'altra | `custom.css` delle aree non è uguale (`.table { border-spacing: 0 1em }` c'è in portman, non ovunque): `table.pk-table` fissa per esteso righe `#cacaca36`, 12px fra le righe, celle 5px, testo 12px, come `deal_pce`. Non ridefinirle nel modulo |
+| Due icone in un esito o in un errore | il tondo con la spunta o la X di `pk-msg ok`/`error` e di `pk-toast ok`/`error` lo mette il CSS (`::before`, dal 2026-12-09): nel markup non va un'icona; una riga che ne ha già una sua usa `pk-noicon` (riquadro senza tondo) |
 | Icone piene o glifi (Font Awesome, glyphicon, ← → × ↑ ↓) | si usano icone a linea singola: `plank_header_icon('arrow-left')`, `'trash'`, `'plus'`... Nomi disponibili in `plank_icons.php`. **Eccezione**: la matitina a inizio riga delle liste resta quella nativa di PHPRunner, identica a `deal_pce`: `plank_header_edit_link($url, $titolo, $aria)` |
 | Input sottolineati senza bordo, radio blu disegnati | il tema stila gli `input[type=text/email/...]` nudi e sostituisce il radio con `::before/::after`: vedi `communications/tnotice/public/assets/app.css` |
 | Caret del `select` ripetuto a mosaico | non usare `background:` in forma breve sui `select` (azzera size/repeat del caret del tema) |
@@ -352,6 +356,26 @@ in produzione.
 - Chrome headless (puppeteer-core); bloccare Google Analytics e Clarity.
 
 ## Test fatti
+
+**2026-12-09, avvisi a fondo bianco (AV-2)** (banco PHP 7.4 sulla porta 8783, framework vero, utente `admindemo` (DEMO),
+Chrome headless, un browser alla volta; niente salvato: HTML messo nella pagina e `pkApp.toast`):
+- primo giro, 27 moduli (tutti quelli che usano `/header` tranne `plank/ComponentiEEGAS`, che si apre solo all'utente
+  `frontal`), 1920 e 390: messaggi veri della pagina più un blocco di prova sotto la testata (esito, errore con l'elenco,
+  esito lungo, `info`, riga dei lavori del modulo), `pkApp.toast` ok ed error, stampa emulata; pagine vecchie con
+  `cs_frame.css` e `fees_frame.css`: 6.228 controlli. Trovato e corretto: nella riga dei lavori con i bottoni piccoli sulla
+  stessa riga il tondo stava 4,8px sopra il testo (regola `:has()` di `plank_list.css`); il resto erano finestre aperte da
+  sole (TempInvoices sul banco) e la testata sopra il bordo della prima riga;
+- revisione indipendente (3 revisori, 2 verifiche per segnalazione): confermate la barra della pulizia di
+  `plank/sourcing-v2` bianca su bianco, l'icona doppia nei lotti di `fees/fees-v2` Fatture, i messaggi a comparsa propri
+  di `plank/rates-v2`, `systems/smartforms` e `plank/ComponentiEEGAS`; in più la regola `:has()` ristretta alle righe con
+  un `<span>` prima dei bottoni (tre righe di TempInvoices, BillingReport e Provvisorie di fees convertite), gli errori dei
+  dialoghi di cinque moduli e le due classi insieme negli avvisi di PHPRunner; corretti e riprovati;
+- secondo giro, gli stessi 27 moduli più Provvisorie e Fatture di fees e i casi delle correzioni: 6.671 controlli su 334
+  avvisi; contorno sempre di 2 pixel dello schermo, tondo entro 2px dal centro della prima riga (righe dei lavori entro
+  1px); i messaggi a comparsa di rates-v2 e smartforms riprovati da soli (472 controlli: la prova li nascondeva per la
+  foto del tondo); `cr-toast` di ComponentiEEGAS provato con i CSS veri in una pagina vuota (6 su 6);
+- errori del banco: nessuno nuovo (restano il 404 di Agenda, il 503 di TempInvoices e «e.indexOf is not a function» delle
+  pagine vecchie, già noti).
 
 **2026-11-02, `.htaccess`, fuoco della colonna dei filtri, lingua dei campi data, icona `phone`** (banco PHP 7.4 sulla
 porta 8151, login `admindemo`, Chrome headless, un browser alla volta):
@@ -419,6 +443,64 @@ navbar nuova senza warning.
 ricavata a profondità 1 e 3; 390px e hamburger).
 
 ## Storico
+
+### 2026-12-09 — avvisi di esito e di errore a fondo bianco (`plank_page.css`, `plank_list.css`, `plank_app.css`)
+- Decisione AV-2 di Dario (portale Presidio Contratti v2, RQ-11: «conferma av-2 definitivamente») sulla scelta di Letizia
+  (RQ-09: «usa la variante degli avvisi con lo sfondo bianco … come spunta però fai il bianco all'interno e non il blu»);
+  Linee guida, versione 2026-12-09, sezioni 2 e 4. Prima: esito bianco su `limegreen` (2,12:1), errore `red` su
+  `#fff0f0` (3,61:1).
+- `plank_page.css`: `.pk-msg.ok` ed `.error` con fondo bianco, testo `#2d2e83` (11,47:1), contorno
+  `calc(2.25px / var(--pk-z, 1))` `limegreen` o `red` (con lo zoom al 90% 2px diventerebbero 1,8 pixel dello schermo e
+  Chrome li disegnerebbe da 1), padding con 2px in meno (10px 14px, a sinistra 44px) e il tondo in `::before` (20px, left
+  12px, top 10px; SVG in data URI, `limegreen` con la spunta bianca, `red` con la X bianca; posizione, misura e immagine
+  con `!important` perché il reset di stampa di Bootstrap `*:before { background:transparent !important }` le
+  toglierebbe). `.pk-noicon` = riquadro senza tondo. `info` invariato.
+- `plank_list.css`: misure dense (7px 12px, a sinistra 39px; tondo 18px a 11/7px) e la riga dei lavori in coda con i
+  bottoni piccoli sulla stessa riga (`:has(> span:first-child ~ .pk-btn.small)`: il testo nel primo `<span>`, alto come
+  i bottoni, 18,8px + 5px sopra e sotto, tondo a 12,4px; senza questa regola il tondo stava 4,8px sopra il testo nelle
+  righe di `accounting-v2`, `cmor-v2`, `collections-v2`, `interessidimora`, `payments-v2`). Una riga con il testo
+  senza `<span>` seguito da un bottone non la prende: il tondo resta in alto (scriverla come riga dei lavori, in flex).
+- `plank_app.css`: `.pk-toast.ok` ed `.error` come i riquadri, tondo come primo elemento del flex (20px, 18px da
+  telefono), `align-items:flex-start` (accanto alla prima riga quando il testo va a capo).
+- Nei moduli (stesso giorno): blocco `.alert-success` / `.alert-danger` uguale nelle 11 copie `assets/xx_frame.css` e
+  in `fees/fees-v2/assets/fees_frame.css` (con `html.pk-inframe`); tolte le copie del messaggio a comparsa bianco di
+  `plank/invoices-v2` e `plank/digitalcontracts-v2` e le regole che RQ-09 aveva messo solo in `plank/contracts-v2`;
+  `plank/invoices-v2` e `plank/rates-v2` (misure dense copiate senza `pk-dense`) con le misure dense del tondo;
+  `plank/customers-v2` e `plank/sourcing-v2` con la barra dei lavori su `#f4f4f7` dentro un esito; `fees/fees-v2` senza
+  il triangolo nella riga dei lavori non riusciti e nei lotti di Fatture; i messaggi a comparsa propri di
+  `plank/rates-v2`, `systems/smartforms` e `plank/ComponentiEEGAS` con lo stesso aspetto; le righe d'errore della coda
+  di TempInvoices e BillingReport e i blocchi d'errore della conferma delle Provvisorie di fees in forma di riga dei
+  lavori; gli errori dei dialoghi di `accounting-v2`, `cmor-v2`, `collections-v2`, `interessidimora`, `payments-v2`
+  diventati `pk-msg error`; nelle copie `*_frame.css` anche `.alert-success.alert-danger` (PHPRunner lascia a volte le
+  due classi insieme) con il contorno rosso come la X. Elenco nei README dei moduli, Storico del 9/12.
+- Restano con il fondo rosa e la scritta rossa, perché sono elenchi o pillole del modulo e non avvisi: `.iv-batch-err`
+  (errori del lavoro a passi di `plank/invoices-v2`), `.rt-progko` (`plank/rates-v2`), `.um-res-box.ko`
+  (`plank/UtilityManagement`), le pillole `.dn-out` del registro di `systems/dns`; `.ct-cx-ko` di `plank/contracts-v2`
+  passa a `pk-msg error` con RQ-13.
+- Da sapere: quando un avviso passa all'altezza delle linguette fisse del footer a sinistra (`#main_newpersnot`,
+  `#main_checklist`, 0-44px) queste coprono in parte il tondo (prima coprivano l'inizio del testo): già nel punto (e)
+  della sezione 14 delle linee guida. Su www tutto insieme: `/header` e i file dei moduli.
+
+### 2026-11-27 pomeriggio — bottoni-link dentro un messaggio (`plank_list.css`)
+- `.pk-dense .pk-msg a` sottolineava e ricolorava **tutti** i link dentro un `pk-msg`, anche quelli con la classe `pk-btn`
+  (es. «Log degli errori» nella riga dei lavori di `plank/customers-v2`), che così non sembravano più bottoni (Dario: «le
+  linee guida grafiche sono rispettate ? mi sembra che i colori dei pulsanti sono sbagliati»). Ora la regola vale per
+  `a:not(.pk-btn)`: i link di testo restano sottolineati, i bottoni restano bottoni. Solo questa riga; da copiare su www con
+  gli altri file di `/header` del 2026-11-27.
+
+### 2026-11-27 — `pkApp.upload`, separatore del CSV, icona `arrows-h` (da `plank/customers-v2`)
+- Approvati da Dario il 2026-11-27 (Linee Guida versione 2026-11-27, sezione 6): nati in `plank/customers-v2` e portati qui
+  perché ogni modulo li usi da un posto solo. **Solo aggiunte**: nessuna funzione esistente cambia, nessun modulo cambia aspetto.
+  - `plank_app.js` (versione 1.2): `pkApp.upload(url, fd, o)` (invio con la barra vera e il tempo stimato, `abort()`),
+    `pkApp.csvSeps()`, `csvSepField(def)`, `csvSepEl(def, name)`; `plank_app.css`: `.pk-up`, `.pk-csvsep`.
+  - `plank_list.php`: `plank_list_csv_seps()`, `plank_list_csv_sep($code, $default)`.
+  - `plank_icons.php`: `arrows-h`.
+- `plank/customers-v2` li usa al posto delle sue copie (`cs_icon_paths()` vuota, `cs_export.php`, `cs.js` export e import).
+- Provato con customers-v2 (Chrome headless, banco PHP 7.4, DEMO, sola lettura): icona nella maschera e da `pkApp.icon`, dialogo
+  di Esporta con § scelto di base, CSV scaricato con `|` (67 separatori nell'intestazione, nessun §), invio del file
+  dell'import con la barra comune fino all'anteprima; nessun errore in console.
+- **Da pubblicare su www** insieme a customers-v2: `plank_app.js`, `plank_app.css`, `plank_list.php`, `plank_icons.php`
+  (i moduli già su www non li usano: per loro non cambia niente).
 
 ### 2026-11-24 — icone della posta (`reply`, `reply-all`, `forward`, `paperclip`, `inbox`)
 - Per la webmail rifatta come area a sé (`communications/webmail-v2`): rispondi, rispondi a tutti e inoltra (frecce curve

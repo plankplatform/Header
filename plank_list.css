@@ -37,7 +37,17 @@ html:not(.pk-js) .pk-jsonly { display:none !important; }
 .pk-dense .pk-title { font-size:20px; font-weight:700; margin-right:4px; }
 
 .pk-dense .pk-msg { padding:9px 14px; margin-bottom:10px; font-size:13px; }
-.pk-dense .pk-msg a { color:inherit; text-decoration:underline; }
+/* esito ed errore (plank_page.css): 2px in meno per il contorno, tondo 18px accanto alla prima riga */
+.pk-dense .pk-msg:is(.ok, .error) { padding:7px 12px; }
+.pk-dense .pk-msg:is(.ok, .error):not(.pk-noicon) { padding-left:39px; }
+.pk-dense .pk-msg:is(.ok, .error):not(.pk-noicon)::before { left:11px; top:7px; width:18px; height:18px; }
+/* riga dei lavori in coda (Linee guida, sezione 6: testo e bottoni piccoli sulla stessa riga, pk-msg in flex centrato): il
+   testo (primo <span>) alto come i bottoni (18,8px + 5px sopra e sotto = 28,8px) e il tondo a 12,4px, cosi' il tondo sta
+   accanto alla prima riga del testo anche quando i bottoni vanno a capo o il testo va su piu' righe. Solo con il testo in
+   un primo <span> seguito dai bottoni: un testo nudo con un bottone in linea resta col tondo in alto */
+.pk-dense .pk-msg:is(.ok, .error):not(.pk-noicon):has(> span:first-child ~ .pk-btn.small) > span:first-child { padding-block:5px; line-height:18.8px; }
+.pk-dense .pk-msg:is(.ok, .error):not(.pk-noicon):has(> span:first-child ~ .pk-btn.small)::before { top:12.4px; }
+.pk-dense .pk-msg a:not(.pk-btn) { color:inherit; text-decoration:underline; }   /* un bottone-link (a.pk-btn) dentro un messaggio resta un bottone */
 .pk-dense .pk-kpis { gap:10px; margin:10px 0; }
 .pk-dense .pk-kpis .pk-kpi { padding:10px 16px; border-radius:20px; }
 .pk-dense .pk-kpis .pk-kpi .t { font-size:11px; }

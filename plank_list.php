@@ -49,6 +49,28 @@ function plank_list_script($key)
  *   plank_header_close();
  */
 
+/**
+ * Separatori del CSV a scelta (Linee Guida, sezione 6, «Separatore del CSV a scelta»; da plank/customers-v2, approvato il
+ * 2026-11-27): codice del parametro sep (quello del dialogo di pkApp.csvSepField / csvSepEl) => carattere.
+ */
+function plank_list_csv_seps()
+{
+    return array('s' => "\xC2\xA7", 'semi' => ';', 'comma' => ',', 'pipe' => '|', 'tab' => "\t");
+}
+
+/**
+ * Carattere del separatore dal codice mandato dal dialogo; con un codice mancante o non ammesso quello di $default (il
+ * separatore della pagina vecchia di quell'elenco: per i clienti 's' = §).
+ *
+ *   $sep = plank_list_csv_sep(isset($_POST['sep']) ? $_POST['sep'] : '', 's');
+ */
+function plank_list_csv_sep($code, $default = 'semi')
+{
+    $m = plank_list_csv_seps();
+    if (is_string($code) && isset($m[$code])) { return $m[$code]; }
+    return isset($m[$default]) ? $m[$default] : ';';
+}
+
 /** URL di plank_app.css (con la versione per la cache), da mettere fra i 'css' di plank_header_open() dopo plank_list_css(). */
 function plank_app_css()
 {
