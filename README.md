@@ -98,6 +98,7 @@ del modulo: così il modulo può ridefinire tutto. Tutti con `?v=<mtime>`.
 | `userinfo` | `<area>userinfo.php` | voce "Profilo utente" |
 | `logout` | `<area>menu.php?a=logout` | voce "Log out": `menu.php` chiama `Security::processLogoutRequest()` e rimanda al login configurato nel progetto, come il logout delle pagine legacy |
 | `changePassword` | `false` | `true` = voce "Cambia password" (`<area>changepwd.php`), oppure un URL |
+| `avvisi` | `true` | `false` = niente avvisi generali sotto la navbar (vedi Storico 2026-12-29) |
 
 ### `plank_header_close($opts)`
 
@@ -443,6 +444,23 @@ navbar nuova senza warning.
 ricavata a profondità 1 e 3; 390px e hamburger).
 
 ## Storico
+
+### 2026-12-29 — avvisi generali di Plank sotto la navbar (`plank_header.php`)
+- Le pagine generate mostrano gli avvisi della pagina PHPRunner "Notifiche generiche" (`comm.plank_notifichegeneriche`)
+  col pop-up di `/plank/js/cookienotifichegeneriche.js` + `/plank/ck1_ng.php`, caricati da `include/header.php`.
+  Le pagine standalone non li caricavano: chi lavorava solo su Fatture (`invoices-v2`) non vedeva l'avviso.
+- `plank_header_navbar()` (quindi anche `plank_header_open()`) chiama `plank_header_avvisi()`: subito sotto la navbar,
+  in alto al centro, un riquadro per avviso nello stile dei messaggi di errore (`pk-msg error`: fondo bianco, scritta
+  blu `#2d2e83`, contorno `red`, tondo rosso con la X), con CSS proprio. Nessun output se non ci sono avvisi.
+- Stessa selezione di `ck1_ng.php`: `NOW()` del DB tra `valida_dal` e `valida_al` (in UTC come il DB: la pagina
+  di inserimento converte dall'ora dell'utente), azienda vuota = tutti, altrimenti la particella dell'utente.
+  `DB::Query` e' silenziosa: errore o tabella assente = nessun avviso, la pagina va avanti.
+- Compare a ogni caricamento di pagina; la X lo chiude e per 10 minuti non ricompare in quel browser
+  (`localStorage`, chiave per avviso: se il testo cambia ricompare subito). Non compare dentro gli iframe dei popup.
+- Il messaggio e' HTML (tag, link, entita'); senza tag gli a capo diventano `<br>`. Lo inserisce il JS con `innerHTML`
+  dentro il riquadro: un tag lasciato aperto non rompe la pagina. Opzione `avvisi => false` per non mostrarlo.
+- Provato con dati finti (Security e DB simulati) e screenshot di Chrome headless: posizione, stile, HTML, tag aperto,
+  testo su due righe, escape della particella nella query.
 
 ### 2026-12-09 — avvisi di esito e di errore a fondo bianco (`plank_page.css`, `plank_list.css`, `plank_app.css`)
 - Decisione AV-2 di Dario (portale Presidio Contratti v2, RQ-11: «conferma av-2 definitivamente») sulla scelta di Letizia

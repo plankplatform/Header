@@ -8,7 +8,10 @@
  *     CSS del tema dell'AREA, voci popolate da /plank/Start/Menu/plank_menu_navbar.js);
  *   - footer centralizzato /footer/footer.php (bottoni flottanti, chat, notifiche,
  *     mappa-menu ⛬ inline, FAQ...), incluso come fanno le aree legacy;
- *   - stile comune dei contenuti (plank_page.css: card, KPI, bottoni, griglie...).
+ *   - stile comune dei contenuti (plank_page.css: card, KPI, bottoni, griglie...);
+ *   - avvisi generali di Plank (comm.plank_notifichegeneriche, pagina "Notifiche generiche") sotto la
+ *     navbar, a ogni caricamento di pagina (chiuso con la X torna dopo 10 minuti), nello stile dei
+ *     messaggi di errore (plank_header_avvisi()).
  *
  * Nato dal modulo portman/deal_pce (lib/plank_navbar.php, plank_footer.php):
  * qui e' reso indipendente dall'area e dalla profondita' della cartella, cosi'
@@ -258,6 +261,7 @@ function plank_header_theme_css($opts = array())
  *   'userinfo'       link "Dati utente"       (default: <area>userinfo.php)
  *   'logout'         link "Esci"              (default: <area>menu.php?a=logout)
  *   'changePassword' true = voce "Cambia password" (<area>changepwd.php), o un URL
+ *   'avvisi'         false = niente avvisi generali sotto la navbar (default: mostrati se ce ne sono)
  */
 function plank_header_open($title, $opts = array())
 {
@@ -315,6 +319,147 @@ function plank_header_navbar($opts = array())
                       : 'anon',
     );
     include __DIR__ . '/navbar.php';
+    plank_header_avvisi($opts);
+}
+
+/**
+ * Avvisi generali di Plank attivi per l'utente: righe di comm.plank_notifichegeneriche (pagina PHPRunner
+ * "Notifiche generiche"), le stesse che le pagine generate mostrano col pop-up di
+ * /plank/js/cookienotifichegeneriche.js + /plank/ck1_ng.php, che queste pagine non caricano.
+ * Stessa selezione di ck1_ng.php: NOW() del DB tra valida_dal e valida_al (date in UTC come il DB; la pagina
+ * di inserimento converte dall'ora dell'utente), azienda vuota = tutti, altrimenti solo la particella dell'utente.
+ * DB::Query e' silenziosa: con un errore o senza la tabella (aree su un altro DB) nessun avviso, la pagina va avanti.
+ */
+function plank_header_avvisi_attivi()
+{
+    if (!class_exists('DB') || !class_exists('Security')) { return array(); }
+    $ud = Security::currentUserData();
+    if (!is_array($ud) || trim(isset($ud['userid']) ? (string)$ud['userid'] : '') === '') { return array(); }
+    $part = isset($ud['particellaazienda']) ? trim((string)$ud['particellaazienda']) : '';
+    $part = function_exists('db_addslashes') ? db_addslashes($part) : addslashes($part);
+    $out = array();
+    try {
+        $r = DB::Query('SELECT idnotifica, messaggio FROM comm.plank_notifichegeneriche'
+            . ' WHERE NOW() >= valida_dal AND NOW() <= valida_al'
+            . " AND (IFNULL(azienda, '') = '' OR azienda = '" . $part . "')"
+            . ' ORDER BY valida_dal, idnotifica LIMIT 5');
+        while ($r && ($row = $r->fetchAssoc())) {
+            if (trim((string)$row['messaggio']) !== '') { $out[] = $row; }
+        }
+    } catch (Throwable $e) {
+        return array();
+    }
+    return $out;
+}
+
+/**
+ * Testo di un avviso: e' HTML (tag, link, entita'), come nel pop-up legacy. Lo scrivono solo gli amministratori
+ * nella pagina "Notifiche generiche". Se non contiene tag, gli a capo del campo diventano <br>, cosi' anche un
+ * testo semplice su piu' righe si legge come e' stato scritto. In pagina lo mette il JS con innerHTML dentro il
+ * riquadro: un tag lasciato aperto o un </div> di troppo restano li' e non rompono il resto della pagina.
+ */
+function plank_header_avviso_html($m)
+{
+    $m = trim((string)$m);
+    if ($m === strip_tags($m)) {
+        return nl2br($m, false);
+    }
+    return $m;
+}
+
+/**
+ * Riquadro degli avvisi generali, in alto al centro sotto la navbar, nello stile dei messaggi di errore Plank
+ * (pk-msg error di plank_page.css: fondo bianco, scritta blu #2d2e83, contorno rosso, tondo rosso con la X).
+ * CSS proprio, perche' non tutte le pagine caricano plank_page.css. Niente output se non ci sono avvisi.
+ * Compare a ogni caricamento di pagina finche' l'avviso e' valido (deve essere ben visibile). La X lo chiude e
+ * per 10 minuti non ricompare in questo browser (localStorage, per avviso: se il testo cambia ricompare subito).
+ * Non compare dentro gli iframe (popup delle pagine): lo mostra gia' la pagina che li apre.
+ * Per non mostrarlo: opzione 'avvisi' => false di plank_header_open() / plank_header_navbar().
+ */
+function plank_header_avvisi($opts = array())
+{
+    static $fatto = false;
+    if ($fatto || (isset($opts['avvisi']) && !$opts['avvisi'])) { return; }
+    $fatto = true;
+    $righe = plank_header_avvisi_attivi();
+    if (!$righe) { return; }
+    $chiudi = plank_header_is_ita() ? 'Chiudi' : 'Close';
+    ?>
+<!-- ===== avvisi generali Plank (comm.plank_notifichegeneriche) — /header/plank_header.php ===== -->
+<style>
+.pk-ng { position:fixed; left:50%; top:60px; z-index:1040; width:min(720px, calc(100vw - 24px)); display:flex; flex-direction:column; gap:8px;
+    transform:translate(-50%, -12px); opacity:0; transition:opacity .25s ease, transform .25s ease; pointer-events:none; }
+.pk-ng.on { opacity:1; transform:translate(-50%, 0); }
+.pk-ng[hidden] { display:none !important; }
+.pk-ng-msg { position:relative; pointer-events:auto; background:#fff; color:#2d2e83; border:calc(2.25px / var(--pk-z, 1)) solid red; border-radius:14px;
+    padding:10px 42px 10px 44px; font-size:14px; font-weight:600; line-height:1.45; text-align:left; box-shadow:0 6px 24px rgba(45, 46, 131, .18); }
+.pk-ng-msg::before { content:''; position:absolute; left:12px; top:10px; width:20px; height:20px; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23ff0000'/%3E%3Cpath d='M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.pk-ng-t { min-width:0; overflow-wrap:anywhere; }
+.pk-ng-t a, .pk-ng-t a:hover { color:#2d2e83; text-decoration:underline; }
+.pk-ng-x { position:absolute; right:8px; top:7px; width:26px; height:26px; padding:0; border:0; border-radius:50%; background:transparent;
+    color:#2d2e83; font-size:20px; line-height:26px; text-align:center; cursor:pointer; }
+.pk-ng-x:hover, .pk-ng-x:focus-visible { background:#eef0f8; outline:none; }
+@media (max-width: 767px) { .pk-ng-msg { font-size:13px; padding:8px 38px 8px 40px; } .pk-ng-msg::before { left:10px; top:8px; width:18px; height:18px; } .pk-ng-x { top:5px; } }
+@media (prefers-reduced-motion: reduce) { .pk-ng { transition:none; } }
+@media print { .pk-ng { display:none !important; } }
+</style>
+<div class="pk-ng" id="pk-ng" role="alert" hidden>
+<?php foreach ($righe as $r): ?>
+  <div class="pk-ng-msg" data-k="<?= plank_header_h(md5($r['idnotifica'] . '|' . $r['messaggio'])) ?>">
+    <div class="pk-ng-t" data-html="<?= plank_header_h(plank_header_avviso_html($r['messaggio'])) ?>"></div>
+    <button type="button" class="pk-ng-x" title="<?= plank_header_h($chiudi) ?>" aria-label="<?= plank_header_h($chiudi) ?>">&times;</button>
+  </div>
+<?php endforeach; ?>
+</div>
+<script>
+(function () {
+    var box = document.getElementById('pk-ng');
+    if (!box) { return; }
+    function via(n) { if (n && n.parentNode) { n.parentNode.removeChild(n); } }
+    try { if (window.self !== window.top) { via(box); return; } } catch (e) { via(box); return; }
+    // chiuso con la X: per 10 minuti non ricompare (per avviso; poi di nuovo a ogni caricamento di pagina)
+    var PAUSA = 10 * 60 * 1000, ora = Date.now(), st = null;
+    try { st = window.localStorage; } catch (e) { st = null; }
+    // chiusure di piu' di un giorno fa: tolte, per non accumulare chiavi
+    try {
+        for (var i = st ? st.length - 1 : -1; i >= 0; i--) {
+            var k = st.key(i);
+            if (k && k.indexOf('pk_ng_') === 0 && ora - (parseInt(st.getItem(k), 10) || 0) > 864e5) { st.removeItem(k); }
+        }
+    } catch (e) {}
+    var msgs = box.querySelectorAll('.pk-ng-msg');
+    for (var j = 0; j < msgs.length; j++) {
+        (function (m) {
+            var key = 'pk_ng_' + m.getAttribute('data-k'), t = 0;
+            try { t = st ? (parseInt(st.getItem(key), 10) || 0) : 0; } catch (e) { t = 0; }
+            if (t && ora - t < PAUSA) { via(m); return; }
+            var testo = m.querySelector('.pk-ng-t');
+            testo.innerHTML = testo.getAttribute('data-html') || '';
+            testo.removeAttribute('data-html');
+            m.querySelector('.pk-ng-x').addEventListener('click', function () {
+                try { if (st) { st.setItem(key, String(Date.now())); } } catch (e) {}
+                via(m);
+                if (!box.querySelector('.pk-ng-msg')) { via(box); }
+            });
+        })(msgs[j]);
+    }
+    if (!box.querySelector('.pk-ng-msg')) { via(box); return; }
+    // sotto la navbar, qualunque sia la sua altezza (il menu la riempie dopo: si ricalcola al load e al resize)
+    function posiziona() {
+        var nav = document.querySelector('.r-topbar-page');
+        var giu = nav ? nav.getBoundingClientRect().bottom + (window.pageYOffset || 0) : 0;
+        box.style.top = Math.round(Math.max(giu, 0) + 10) + 'px';
+    }
+    posiziona();
+    window.addEventListener('load', posiziona);
+    window.addEventListener('resize', posiziona);
+    box.hidden = false;
+    setTimeout(function () { box.className += ' on'; }, 30);
+})();
+</script>
+<!-- ================================================== /avvisi generali ======= -->
+<?php
 }
 
 /**
