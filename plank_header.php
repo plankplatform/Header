@@ -373,8 +373,12 @@ function plank_header_avviso_html($m)
  * CSS proprio, perche' non tutte le pagine caricano plank_page.css. Niente output se non ci sono avvisi.
  * Compare a ogni caricamento di pagina finche' l'avviso e' valido (deve essere ben visibile). La X lo chiude e
  * per 10 minuti non ricompare in questo browser (localStorage, per avviso: se il testo cambia ricompare subito).
- * Non compare dentro gli iframe (popup delle pagine): lo mostra gia' la pagina che li apre.
+ * Non compare dentro gli iframe (popup delle pagine): lo mostra gia' la pagina che li apre; se nella stessa pagina
+ * arriva un secondo riquadro (popup caricato via AJAX) resta solo il primo.
  * Per non mostrarlo: opzione 'avvisi' => false di plank_header_open() / plank_header_navbar().
+ * Lo usano anche le pagine generate (PHPRunner): /plank/include/header.php lo chiama al posto del vecchio pop-up
+ * (js/cookienotifichegeneriche.js). Li' l'header esce subito dopo <body>, prima della navbar: per questo il
+ * riquadro si mostra e si posiziona a DOMContentLoaded.
  */
 function plank_header_avvisi($opts = array())
 {
@@ -384,6 +388,7 @@ function plank_header_avvisi($opts = array())
     $righe = plank_header_avvisi_attivi();
     if (!$righe) { return; }
     $chiudi = plank_header_is_ita() ? 'Chiudi' : 'Close';
+    $id = 'pk-ng-' . substr(md5(uniqid('', true)), 0, 10);
     ?>
 <!-- ===== avvisi generali Plank (comm.plank_notifichegeneriche) — /header/plank_header.php ===== -->
 <style>
@@ -404,7 +409,7 @@ function plank_header_avvisi($opts = array())
 @media (prefers-reduced-motion: reduce) { .pk-ng { transition:none; } }
 @media print { .pk-ng { display:none !important; } }
 </style>
-<div class="pk-ng" id="pk-ng" role="alert" hidden>
+<div class="pk-ng" id="<?= $id ?>" role="alert" hidden>
 <?php foreach ($righe as $r): ?>
   <div class="pk-ng-msg" data-k="<?= plank_header_h(md5($r['idnotifica'] . '|' . $r['messaggio'])) ?>">
     <div class="pk-ng-t" data-html="<?= plank_header_h(plank_header_avviso_html($r['messaggio'])) ?>"></div>
@@ -414,10 +419,13 @@ function plank_header_avvisi($opts = array())
 </div>
 <script>
 (function () {
-    var box = document.getElementById('pk-ng');
+    var box = document.getElementById('<?= $id ?>');
     if (!box) { return; }
     function via(n) { if (n && n.parentNode) { n.parentNode.removeChild(n); } }
     try { if (window.self !== window.top) { via(box); return; } } catch (e) { via(box); return; }
+    // un riquadro c'e' gia' nella pagina (popup caricato via AJAX): resta quello
+    var primo = document.querySelector('.pk-ng');
+    if (primo && primo !== box) { via(box); return; }
     // chiuso con la X: per 10 minuti non ricompare (per avviso; poi di nuovo a ogni caricamento di pagina)
     var PAUSA = 10 * 60 * 1000, ora = Date.now(), st = null;
     try { st = window.localStorage; } catch (e) { st = null; }
@@ -445,17 +453,22 @@ function plank_header_avvisi($opts = array())
         })(msgs[j]);
     }
     if (!box.querySelector('.pk-ng-msg')) { via(box); return; }
-    // sotto la navbar, qualunque sia la sua altezza (il menu la riempie dopo: si ricalcola al load e al resize)
+    // sotto la navbar (.r-topbar-page, anche nelle pagine generate), qualunque sia la sua altezza: il menu la
+    // riempie dopo, quindi si ricalcola anche al load e al resize
     function posiziona() {
         var nav = document.querySelector('.r-topbar-page');
         var giu = nav ? nav.getBoundingClientRect().bottom + (window.pageYOffset || 0) : 0;
         box.style.top = Math.round(Math.max(giu, 0) + 10) + 'px';
     }
-    posiziona();
+    function mostra() {
+        posiziona();
+        box.hidden = false;
+        setTimeout(function () { box.className += ' on'; }, 30);
+    }
     window.addEventListener('load', posiziona);
     window.addEventListener('resize', posiziona);
-    box.hidden = false;
-    setTimeout(function () { box.className += ' on'; }, 30);
+    // pagine generate: l'header esce prima della navbar, che c'e' solo a DOM pronto
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mostra); } else { mostra(); }
 })();
 </script>
 <!-- ================================================== /avvisi generali ======= -->

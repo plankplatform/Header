@@ -461,6 +461,12 @@ ricavata a profondità 1 e 3; 390px e hamburger).
   dentro il riquadro: un tag lasciato aperto non rompe la pagina. Opzione `avvisi => false` per non mostrarlo.
 - Provato con dati finti (Security e DB simulati) e screenshot di Chrome headless: posizione, stile, HTML, tag aperto,
   testo su due righe, escape della particella nella query.
+- Stesso giorno, anche nelle pagine generate (PHPRunner): `/plank/include/header.php` (non e' su GitHub) fa
+  `require_once` di questo file e chiama `plank_header_avvisi()`; la riga di `js/cookienotifichegeneriche.js` e'
+  commentata (niente piu' pop-up bootstrap-notify ogni 3-5 minuti, `ck1_ng.php` non viene piu' chiamato).
+  Li' l'header esce subito dopo `<body>`, prima della navbar: il riquadro si mostra e si posiziona a
+  `DOMContentLoaded`. Id del riquadro univoco per richiesta; se nella pagina ne arriva un secondo (popup caricato via
+  AJAX) resta il primo. Provato con una pagina finta con l'header prima della navbar e un secondo riquadro.
 
 ### 2026-12-09 — avvisi di esito e di errore a fondo bianco (`plank_page.css`, `plank_list.css`, `plank_app.css`)
 - Decisione AV-2 di Dario (portale Presidio Contratti v2, RQ-11: «conferma av-2 definitivamente») sulla scelta di Letizia
